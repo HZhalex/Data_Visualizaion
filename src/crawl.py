@@ -1,11 +1,11 @@
 """Crawl IT job postings for any market.
 
-    python crawl.py                                  # hỏi từng bước
-    python crawl.py -c Anh Mỹ "Thái Lan"
-    python crawl.py -c "tất cả" --limit 200
-    python crawl.py -c Đức --keywords python,devops
-    python crawl.py -c Thái --sources linkedin       # trình duyệt, đăng nhập tay
-    python crawl.py --list-sources
+    python src/crawl.py                                  # hỏi từng bước
+    python src/crawl.py -c Anh Mỹ "Thái Lan"
+    python src/crawl.py -c "tất cả" --limit 200
+    python src/crawl.py -c Đức --keywords python,devops
+    python src/crawl.py -c Thái --sources linkedin       # trình duyệt, đăng nhập tay
+    python src/crawl.py --list-sources
 
 Output: data/raw/<source>-<country>.jsonl (Vietnamese boards keep data/raw/<board>.jsonl),
 which step-02-dedupe.py picks up.

@@ -11,7 +11,7 @@ CODE_DIR = Path(__file__).resolve().parent.parent
 def default_home() -> Path:
     """The folder that holds data/."""
     if not FROZEN:
-        return CODE_DIR
+        return CODE_DIR.parent  # code sits in src/, data/ next to it at the repo root
     # build_app.sh records the project folder, so app and terminal share one data/.
     baked = Path(sys._MEIPASS) / "default_home.txt"
     if baked.exists():
