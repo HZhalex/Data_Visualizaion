@@ -1,0 +1,5 @@
+requests==2.34.2
+beautifulsoup4==4.15.0
+playwright==1.65.3
+minio==7.2.20
+pymongo==4.20.2

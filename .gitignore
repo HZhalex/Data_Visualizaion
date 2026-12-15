@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# crawled data, API keys, logged-in LinkedIn profile: never commit
+data/*
+!data/.gitkeep
+.env*
