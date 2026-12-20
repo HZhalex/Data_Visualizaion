@@ -1,0 +1,77 @@
+# Bản đồ xử lý Schema Drift cho Stack Overflow Developer Survey (2021-2026).
+# Đọc bởi src/crawlers/historical.py và pipeline/01_ingest_and_stage.py.
+# Tuyệt đối KHÔNG nạp cột lương (ConvertedCompYearly/CompTotal) và cột AI adoption (AISelect/AIThreat...).
+
+years_supported: [2021, 2022, 2023, 2024, 2025, 2026]
+
+multi_value_delimiter: ";"
+
+# Cấm đọc/xuất các nhóm cột ngoài phạm vi đề tài
+forbidden_columns_regex:
+  - "(?i)comp|salary|currency"
+  - "(?i)^ai|usedai|toolai|agentic|^llm"
+
+# Ánh xạ tên cột thống nhất -> danh sách tên cột ứng viên theo từng năm (ưu tiên từ trái sang phải)
+canonical_columns:
+  respondent_id:
+    candidates: ["ResponseId", "Respondent"]
+  main_branch:
+    candidates: ["MainBranch", "CodeMain"]
+  employment:
+    candidates: ["Employment"]
+  country_raw:
+    candidates: ["Country"]
+  remote_work_raw:
+    candidates: ["RemoteWork", "WorkSetting"]
+    notes: "Năm 2021 không có cột RemoteWork chuẩn; năm 2026 đổi tên thành WorkSetting."
+  years_code_pro:
+    candidates: ["YearsCodePro", "WorkExp"]
+  dev_type_raw:
+    candidates: ["DevType", "Role"]
+  languages_used:
+    candidates: ["LanguageHaveWorkedWith", "LanguagesHaveWorkedWith"]
+  webframes_used:
+    candidates: ["WebframeHaveWorkedWith", "WebFrameworkHaveWorkedWith"]
+  databases_used:
+    candidates: ["DatabaseHaveWorkedWith", "DatabasesHaveWorkedWith"]
+  platforms_used:
+    candidates: ["PlatformHaveWorkedWith", "CloudPlatHaveWorkedWith"]
+  misc_tech_used:
+    candidates: ["MiscTechHaveWorkedWith"]
+  tools_tech_used:
+    candidates: ["ToolsTechHaveWorkedWith", "DevIDEHaveWorkedWith"]
+
+# Chuẩn hóa tên quốc gia trong Stack Overflow CSV về ISO-2 (chỉ giữ 10 nước benchmark + OTHER)
+country_name_map:
+  "Viet Nam": VN
+  "Vietnam": VN
+  "Singapore": SG
+  "China": CN
+  "Japan": JP
+  "South Korea": KR
+  "Republic of Korea": KR
+  "India": IN
+  "Australia": AU
+  "United States of America": US
+  "United States": US
+  "Germany": DE
+  "United Kingdom of Great Britain and Northern Ireland": GB
+  "United Kingdom": GB
+
+# Chuẩn hóa giá trị RemoteWork/WorkSetting giữa các năm về 4 nhãn chuẩn
+remote_work_map:
+  "Remote": remote
+  "Fully remote": remote
+  "Hybrid (some remote, some in-person)": hybrid
+  "Hybrid (some remote, leans heavy to flexibility)": hybrid
+  "Hybrid (some remote, leans heavy to in-person)": hybrid
+  "Hybrid (some in-person, leans heavy to flexibility)": hybrid
+  "Your choice (very flexible, you can come in when you want or just as needed)": hybrid
+  "In-person": onsite
+  "Full in-person": onsite
+
+# Quy tắc mẫu số bắt buộc cho Mart Luồng 1
+denominator_rules:
+  tech_adoption_denominator: "valid_non_null_respondents_in_group"
+  workmode_denominator: "valid_non_null_remote_work_respondents"
+  forbid_selection_sum_denominator: true

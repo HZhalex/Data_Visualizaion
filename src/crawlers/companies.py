@@ -34,8 +34,12 @@ BOARDS = {
 
 # Lever and Ashby do not send the company's name.
 NAMES = {
-    "clickhouse": "ClickHouse", "elevenlabs": "ElevenLabs", "langchain": "LangChain",
-    "ninjavan": "Ninja Van", "openai": "OpenAI", "posthog": "PostHog",
+    "clickhouse": "ClickHouse",
+    "elevenlabs": "ElevenLabs",
+    "langchain": "LangChain",
+    "ninjavan": "Ninja Van",
+    "openai": "OpenAI",
+    "posthog": "PostHog",
 }
 
 
@@ -50,5 +54,7 @@ def board_list() -> list[tuple[str, str]]:
             if platform in BOARDS and re.fullmatch(r"[A-Za-z0-9_-]+", name):
                 boards.append((platform, name))
             elif line.strip() and not line.startswith("#"):
-                print(f"[companies] bỏ qua dòng không hợp lệ trong companies.txt: {line.strip()[:60]}")
+                print(
+                    f"[companies] bỏ qua dòng không hợp lệ trong companies.txt: {line.strip()[:60]}"
+                )
     return list(dict.fromkeys(boards))

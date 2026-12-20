@@ -1,5 +1,11 @@
-requests==2.34.2
-beautifulsoup4==4.15.0
-playwright==1.65.3
-minio==7.2.20
-pymongo==4.20.2
+requests>=2.32.0
+beautifulsoup4>=4.12.0
+playwright>=1.48.0
+pandas>=2.2.0
+pyarrow>=17.0.0
+PyYAML>=6.0.2
+matplotlib>=3.9.0
+seaborn>=0.13.0
+scipy>=1.14.0
+pytest>=8.3.0
+ruff>=0.8.0

@@ -1,0 +1,94 @@
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "data-visualization-it-workforce"
+version = "0.1.0"
+description = "Phân tích xu hướng phát triển nhân lực ngành CNTT Việt Nam và toàn cầu (2021-2026)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "requests>=2.32.0",
+    "beautifulsoup4>=4.12.0",
+    "playwright>=1.48.0",
+    "pandas>=2.2.0",
+    "pyarrow>=17.0.0",
+    "PyYAML>=6.0.2",
+    "matplotlib>=3.9.0",
+    "seaborn>=0.13.0",
+    "scipy>=1.14.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "ruff>=0.8.0",
+]
+
+[tool.setuptools]
+packages = ["configs", "crawlers", "processing", "validation", "viz"]
+package-dir = {"" = "src", "configs" = "configs"}
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "src"]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = [
+    ".venv",
+    "src/crawlers/country_names.py",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "W",
+    "I",
+    "UP",
+    "B",
+    "C90",
+    "PLE",
+    "PLW",
+    "PLR0912",
+    "PLR0913",
+    "PLR0915",
+    "D",
+    "ANN",
+    "PTH",
+]
+ignore = [
+    "ANN401",
+    "D104",
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-branches = 10
+max-args = 7
+max-statements = 45
+
+[tool.ruff.lint.per-file-ignores]
+# Narrow ignores only for legacy untouched crawler scripts; all new/refactored Phase 2 modules obey strict rules.
+"src/crawl.py" = ["D", "ANN", "C901", "PLR0912", "PLR0913", "PLR0915", "PTH", "E501"]
+"src/crawlers/{browser,bulk,companies,countries,fields,itviec,linkedin,paths,sources,topcv,topdev,vietnamworks}.py" = [
+    "D",
+    "ANN",
+    "C901",
+    "PLR0912",
+    "PLR0913",
+    "PLR0915",
+    "PTH",
+    "E501",
+]
+# Test files are exempt from Google docstring and full annotation rules.
+"tests/*.py" = ["D", "ANN", "C901", "PLR0912", "PLR0913", "PLR0915", "PTH", "E501"]

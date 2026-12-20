@@ -1,0 +1,285 @@
+# Từ điển chuẩn hóa công nghệ & kỹ năng (dùng chung cho Luồng 1 & Luồng 2).
+# LUẬT REGEX BẮT BUỘC (CHỐNG LỖI CJK & TRÙNG TỪ):
+# - CẤM dùng \b cho tên công nghệ ký tự Latinh vì Python coi chữ Hán/Nhật/Hàn là \w
+#   (dẫn tới bắt trượt '熟悉Python开发' hoặc 'React経験者').
+# - Bắt buộc bọc mọi pattern bằng ASCII lookaround bên dưới.
+
+matching_rules:
+  ascii_left_boundary: "(?<![A-Za-z0-9_+#.])"
+  # Cho phép dấu chấm kết thúc câu ("AWS.", "ABAP.") nhưng vẫn chặn phần mở rộng như ".js"
+  ascii_right_boundary: "(?![A-Za-z0-9_+#])(?!(?:\\.[A-Za-z0-9_]))"
+  case_insensitive: true
+  # Các từ đơn mơ hồ CẤM bắt trần — chỉ được bắt qua cụm định danh rõ khai báo bên dưới
+  banned_bare_tokens:
+    - go
+    - r
+    - c
+    - swift
+    - spring
+    - spark
+
+technologies:
+  # --- Ngôn ngữ lập trình (Programming Languages) ---
+  Python:
+    category: language
+    patterns: ["python", "python3"]
+  JavaScript:
+    category: language
+    patterns: ["javascript", "ecmascript", "es6"]
+  TypeScript:
+    category: language
+    patterns: ["typescript"]
+  Java:
+    category: language
+    patterns: ["java", "java\\s*(?:8|11|17|21)", "jdk", "j2ee", "jakarta\\s*ee"]
+  C#:
+    category: language
+    patterns: ["c#", "c-sharp", "csharp"]
+  C++:
+    category: language
+    patterns: ["c\\+\\+", "cpp"]
+  C:
+    category: language
+    patterns: ["c\\s+language", "c/c\\+\\+", "embedded\\s+c", "ansi\\s+c", "c\\s+programming"]
+  Go:
+    category: language
+    patterns: ["golang", "go\\s+programming", "go\\s+language", "go\\s+developer", "go\\s+engineer", "go\\s+backend"]
+  Rust:
+    category: language
+    patterns: ["rustlang", "rust\\s+programming", "rust\\s+developer", "rust\\s+engineer", "rust\\s+systems", "rust"]
+  PHP:
+    category: language
+    patterns: ["php", "php8"]
+  Ruby:
+    category: language
+    patterns: ["ruby", "ruby\\s+on\\s+rails"]
+  Kotlin:
+    category: language
+    patterns: ["kotlin"]
+  Swift:
+    category: language
+    patterns: ["swiftui", "ios\\s+swift", "swift\\s+developer", "swift\\s+engineer", "swift\\s+programming"]
+  Scala:
+    category: language
+    patterns: ["scala"]
+  R:
+    category: language
+    patterns: ["r\\s+programming", "r\\s+language", "rstudio", "tidyverse", "r\\s+statistical"]
+  SQL:
+    category: language
+    patterns: ["sql(?!\\s+server)", "t-sql", "pl/sql", "plsql"]
+  Dart:
+    category: language
+    patterns: ["dart"]
+  Bash:
+    category: language
+    patterns: ["bash", "shell\\s+script(?:ing)?", "powershell"]
+  Solidity:
+    category: language
+    patterns: ["solidity"]
+  ABAP:
+    category: language
+    patterns: ["abap", "sap\\s+abap"]
+
+  # --- Frontend Frameworks & Libraries ---
+  React:
+    category: frontend_framework
+    patterns: ["react", "react\\.js", "reactjs"]
+  Next.js:
+    category: frontend_framework
+    patterns: ["next\\.js", "nextjs"]
+  Vue.js:
+    category: frontend_framework
+    patterns: ["vue", "vue\\.js", "vuejs", "nuxt", "nuxt\\.js"]
+  Angular:
+    category: frontend_framework
+    patterns: ["angular", "angularjs"]
+  Svelte:
+    category: frontend_framework
+    patterns: ["svelte", "sveltekit"]
+  Tailwind CSS:
+    category: frontend_framework
+    patterns: ["tailwind", "tailwindcss"]
+  HTML/CSS:
+    category: frontend_framework
+    patterns: ["html5?", "css3?", "scss", "sass"]
+
+  # --- Backend Frameworks ---
+  Node.js:
+    category: backend_framework
+    patterns: ["node\\.js", "nodejs", "express\\.js", "expressjs"]
+  NestJS:
+    category: backend_framework
+    patterns: ["nestjs", "nest\\.js"]
+  Spring Boot:
+    category: backend_framework
+    patterns: ["spring\\s+boot", "spring\\s+framework", "spring\\s+mvc", "spring\\s+cloud", "springboot"]
+  Django:
+    category: backend_framework
+    patterns: ["django"]
+  FastAPI:
+    category: backend_framework
+    patterns: ["fastapi"]
+  Flask:
+    category: backend_framework
+    patterns: ["flask"]
+  .NET:
+    category: backend_framework
+    patterns: ["\\.net", "dotnet", "asp\\.net", "asp\\.net\\s+core"]
+  Laravel:
+    category: backend_framework
+    patterns: ["laravel"]
+  Ruby on Rails:
+    category: backend_framework
+    patterns: ["ruby\\s+on\\s+rails", "rails"]
+  GraphQL:
+    category: backend_framework
+    patterns: ["graphql"]
+  gRPC:
+    category: backend_framework
+    patterns: ["grpc"]
+
+  # --- Mobile Frameworks ---
+  Flutter:
+    category: mobile_framework
+    patterns: ["flutter"]
+  React Native:
+    category: mobile_framework
+    patterns: ["react\\s+native"]
+  iOS:
+    category: mobile_framework
+    patterns: ["ios\\s+sdk", "uikit", "xcode", "swiftui"]
+  Android:
+    category: mobile_framework
+    patterns: ["android\\s+sdk", "jetpack\\s+compose", "android\\s+studio"]
+
+  # --- Databases & Streaming ---
+  PostgreSQL:
+    category: database
+    patterns: ["postgresql", "postgres"]
+  MySQL:
+    category: database
+    patterns: ["mysql", "mariadb"]
+  MongoDB:
+    category: database
+    patterns: ["mongodb", "mongo"]
+  Redis:
+    category: database
+    patterns: ["redis"]
+  Oracle DB:
+    category: database
+    patterns: ["oracle\\s+db", "oracle\\s+database", "pl/sql"]
+  SQL Server:
+    category: database
+    patterns: ["sql\\s+server", "mssql", "ms\\s+sql"]
+  Elasticsearch:
+    category: database
+    patterns: ["elasticsearch", "opensearch"]
+  Snowflake:
+    category: database
+    patterns: ["snowflake"]
+  BigQuery:
+    category: database
+    patterns: ["bigquery"]
+  ClickHouse:
+    category: database
+    patterns: ["clickhouse"]
+  Kafka:
+    category: database
+    patterns: ["kafka", "apache\\s+kafka"]
+
+  # --- Cloud, DevOps & Infrastructure ---
+  AWS:
+    category: cloud_devops
+    patterns: ["aws", "amazon\\s+web\\s+services"]
+  Azure:
+    category: cloud_devops
+    patterns: ["azure", "microsoft\\s+azure"]
+  GCP:
+    category: cloud_devops
+    patterns: ["gcp", "google\\s+cloud", "google\\s+cloud\\s+platform"]
+  Docker:
+    category: cloud_devops
+    patterns: ["docker"]
+  Kubernetes:
+    category: cloud_devops
+    patterns: ["kubernetes", "k8s"]
+  Terraform:
+    category: cloud_devops
+    patterns: ["terraform", "opentofu"]
+  Ansible:
+    category: cloud_devops
+    patterns: ["ansible"]
+  Jenkins:
+    category: cloud_devops
+    patterns: ["jenkins"]
+  GitHub Actions:
+    category: cloud_devops
+    patterns: ["github\\s+actions"]
+  GitLab CI:
+    category: cloud_devops
+    patterns: ["gitlab\\s+ci"]
+  Linux:
+    category: cloud_devops
+    patterns: ["linux", "ubuntu", "centos", "rhel"]
+  Prometheus:
+    category: cloud_devops
+    patterns: ["prometheus", "grafana"]
+
+  # --- Data, AI & Machine Learning ---
+  PyTorch:
+    category: data_ai_ml
+    patterns: ["pytorch"]
+  TensorFlow:
+    category: data_ai_ml
+    patterns: ["tensorflow", "keras"]
+  Scikit-learn:
+    category: data_ai_ml
+    patterns: ["scikit-learn", "sklearn"]
+  Pandas:
+    category: data_ai_ml
+    patterns: ["pandas", "polars"]
+  Apache Spark:
+    category: data_ai_ml
+    patterns: ["apache\\s+spark", "pyspark", "spark\\s+sql", "databricks"]
+  Airflow:
+    category: data_ai_ml
+    patterns: ["airflow", "apache\\s+airflow"]
+  dbt:
+    category: data_ai_ml
+    patterns: ["dbt\\s+core", "dbt\\s+cloud", "dbt"]
+  Power BI:
+    category: data_ai_ml
+    patterns: ["power\\s*bi"]
+  Tableau:
+    category: data_ai_ml
+    patterns: ["tableau"]
+  LangChain:
+    category: data_ai_ml
+    patterns: ["langchain", "langgraph"]
+
+  # --- QA, Game & Enterprise ---
+  Selenium:
+    category: testing_qa
+    patterns: ["selenium"]
+  Playwright:
+    category: testing_qa
+    patterns: ["playwright"]
+  Cypress:
+    category: testing_qa
+    patterns: ["cypress"]
+  Unity:
+    category: game
+    patterns: ["unity3d", "unity\\s+engine", "unity\\s+developer"]
+  Unreal Engine:
+    category: game
+    patterns: ["unreal\\s+engine", "ue5", "ue4"]
+  SAP:
+    category: enterprise
+    patterns: ["sap\\s+s/4hana", "sap\\s+hana", "sap\\s+erp", "sap\\s+basis", "sap\\s+fico"]
+  Salesforce:
+    category: enterprise
+    patterns: ["salesforce", "apex\\s+developer"]
+  Odoo:
+    category: enterprise
+    patterns: ["odoo"]

@@ -19,10 +19,11 @@ import itertools
 import os
 import re
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import requests
+import yaml
 from bs4 import BeautifulSoup
 
 from crawlers import companies, countries, paths
@@ -47,15 +48,15 @@ class SourceStop(Exception):
         self.fatal = fatal  # True: skip this source's remaining countries too
 
 
-def request_json(method: str, url: str, **kwargs):
-    """One polite request. Error messages never include the URL (it may hold a key)."""
+def _request_raw(method: str, url: str, **kwargs):
+    """Execute one polite HTTP request with retry on 502/503/504 and key-safe errors."""
+    merged_headers = {**HEADERS, **(kwargs.pop("headers", None) or {})}
     for wait in (*RETRY_WAITS, None):
         time.sleep(DELAY)
         try:
-            resp = requests.request(method, url, headers=HEADERS, timeout=60, **kwargs)
+            resp = requests.request(method, url, headers=merged_headers, timeout=60, **kwargs)
         except requests.RequestException as exc:
             raise SourceStop(f"lỗi mạng ({type(exc).__name__})", fatal=False) from None
-        # 502/503/504 are usually a busy server or a quota: wait, then try once more.
         if resp.status_code not in (502, 503, 504) or wait is None:
             break
         time.sleep(wait)
@@ -65,10 +66,22 @@ def request_json(method: str, url: str, **kwargs):
         raise SourceStop(f"HTTP {resp.status_code}: key sai hoặc bị từ chối")
     if resp.status_code >= 400:
         raise SourceStop(f"HTTP {resp.status_code}", fatal=False)
+    return resp
+
+
+def request_json(method: str, url: str, **kwargs):
+    """One polite JSON request. Error messages never include the URL (it may hold a key)."""
+    resp = _request_raw(method, url, **kwargs)
     try:
         return resp.json()
     except ValueError:
         raise SourceStop("phản hồi không phải JSON", fatal=False) from None
+
+
+def request_text(method: str, url: str, **kwargs) -> str:
+    """One polite HTML/text request sharing retry and refusal handling."""
+    resp = _request_raw(method, url, **kwargs)
+    return resp.text
 
 
 def get_key(name: str) -> str:
@@ -110,7 +123,7 @@ def clean_html(markup: str | None) -> str:
 def iso_date(epoch) -> str | None:
     if not epoch:
         return None
-    return datetime.fromtimestamp(epoch, timezone.utc).date().isoformat()
+    return datetime.fromtimestamp(epoch, UTC).date().isoformat()
 
 
 def make_row(site, url, title, company, location, country, **extra) -> dict:
@@ -125,23 +138,38 @@ def make_row(site, url, title, company, location, country, **extra) -> dict:
     }
 
 
-# Used by the boards that have no usable IT category filter.
-IT_TITLE = re.compile(
-    r"\b(developer|software|(cloud|platform|data|ml|ai) engineer|data (scientist|analyst)|"
-    r"devops|sre|backend|back-end|frontend|front-end|full.?stack|qa|tester|(?-i:IT)|"
-    r"(infrastructure|security|mobile|ios|android|web|network|systems?|reliability) engineer|"
-    r"programmer|"
-    r"machine learning|cyber ?security|sysadmin|system administrator|"
-    r"\w*entwickler\w*|\w*informatiker\w*)\b",
-    re.IGNORECASE,
-)
+def _build_it_title_regex() -> re.Pattern[str]:
+    """Compile multilingual crawl-time IT title regex from configs/it_filter_rules.yaml."""
+    cfg_path = Path(__file__).resolve().parents[2] / "configs" / "it_filter_rules.yaml"
+    rules = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+    tokens: list[str] = []
+    for lang_patterns in (rules.get("it_title_strong") or {}).values():
+        for raw_pat in lang_patterns:
+            pat = str(raw_pat).strip()
+            if not pat:
+                continue
+            if pat.isascii() and "\\b" not in pat:
+                tokens.append(f"(?<![A-Za-z0-9_])(?:{pat})(?![A-Za-z0-9_])")
+            else:
+                tokens.append(f"(?:{pat})")
+    # Keep case-sensitive uppercase IT abbreviation and broad developer/software stems.
+    tokens.extend(
+        [
+            r"(?<![A-Za-z0-9_])(?-i:IT)(?![A-Za-z0-9_])",
+            r"(?<![A-Za-z0-9_])(?:developer|software|tester|qa|devops|sre)(?![A-Za-z0-9_])",
+            r"\w*entwickler\w*",
+            r"\w*informatiker\w*",
+        ]
+    )
+    return re.compile("|".join(tokens), re.IGNORECASE)
+
+
+# Used by boards without an IT category filter; loaded from configs/it_filter_rules.yaml.
+IT_TITLE = _build_it_title_regex()
 
 
 def keyword_match(keywords: list[str], text: str) -> bool:
-    return any(
-        re.search(rf"(?<!\w){re.escape(k)}(?!\w)", text, re.IGNORECASE)
-        for k in keywords
-    )
+    return any(re.search(rf"(?<!\w){re.escape(k)}(?!\w)", text, re.IGNORECASE) for k in keywords)
 
 
 def share(limit: int, queries: list) -> int:
@@ -166,8 +194,7 @@ def any_targets(selection):
 
 JOBICY = "https://jobicy.com/api/jobs"
 JOBICY_IT = (
-    "engineering,data-science,admin,qa-testing,cybersecurity,"
-    "technical-support,web-app-design"
+    "engineering,data-science,admin,qa-testing,cybersecurity,technical-support,web-app-design"
 )
 
 
@@ -295,7 +322,11 @@ def arbeitnow_targets(selection):
     known = ARBEITNOW_SITES.values()
     return (
         [c for c in selection if c in known],
-        {c: "Arbeitnow chỉ có Đức, Anh, Hà Lan, Pháp, Thụy Sĩ" for c in selection if c not in known},
+        {
+            c: "Arbeitnow chỉ có Đức, Anh, Hà Lan, Pháp, Thụy Sĩ"
+            for c in selection
+            if c not in known
+        },
     )
 
 
@@ -361,8 +392,11 @@ def jobtech_hits(query: dict):
     while True:
         for offset in range(0, JOBTECH_MAX_OFFSET + 1, 100):
             params = {
-                "occupation-field": JOBTECH_IT, "limit": 100, "offset": offset,
-                "sort": "pubdate-desc", **query,
+                "occupation-field": JOBTECH_IT,
+                "limit": 100,
+                "offset": offset,
+                "sort": "pubdate-desc",
+                **query,
             }
             if before:
                 params["published-before"] = before
@@ -413,7 +447,14 @@ def jobtech_fetch(target, keywords, limit):
 
 HIMALAYAS = "https://himalayas.app/jobs/api/search"
 HIMALAYAS_QUERIES = [
-    "software engineer", "developer", "data", "devops", "qa", "backend", "frontend", "mobile",
+    "software engineer",
+    "developer",
+    "data",
+    "devops",
+    "qa",
+    "backend",
+    "frontend",
+    "mobile",
 ]
 
 
@@ -460,6 +501,7 @@ def himalayas_fetch(target, keywords, limit):
 
 
 # --- Remote OK: remote jobs; its API asks for a link back and the name ---------
+
 
 @functools.cache
 def remoteok_jobs() -> list:
@@ -521,16 +563,19 @@ def greenhouse_jobs(board, data):
         # "Hybrid" or "In-Office": the office says where. "EMEA": do not narrow it.
         if not found and not REGION.search(location):
             found = countries_in("; ".join(offices))
-        yield found, {
-            "job_url": j.get("absolute_url"),
-            "title": j.get("title"),
-            "company": j.get("company_name") or board.title(),
-            "location": location,
-            "work_model": work_model(location),
-            "date_posted": j.get("first_published") or j.get("updated_at"),
-            # The HTML arrives escaped (&lt;p&gt;), so unescape it first.
-            "description": clean_html(html.unescape(j.get("content") or "")),
-        }
+        yield (
+            found,
+            {
+                "job_url": j.get("absolute_url"),
+                "title": j.get("title"),
+                "company": j.get("company_name") or board.title(),
+                "location": location,
+                "work_model": work_model(location),
+                "date_posted": j.get("first_published") or j.get("updated_at"),
+                # The HTML arrives escaped (&lt;p&gt;), so unescape it first.
+                "description": clean_html(html.unescape(j.get("content") or "")),
+            },
+        )
 
 
 def lever_jobs(board, data):
@@ -545,16 +590,19 @@ def lever_jobs(board, data):
             f"{s.get('text') or ''}\n{clean_html(s.get('content'))}" for s in j.get("lists") or []
         ]
         body = [j.get("descriptionPlain"), *sections, j.get("additionalPlain")]
-        yield found, {
-            "job_url": j.get("hostedUrl"),
-            "title": j.get("text"),
-            "company": companies.NAMES.get(board, board.title()),
-            "location": location,
-            "work_model": work_model(j.get("workplaceType"), location),
-            "employment_type": categories.get("commitment"),
-            "date_posted": iso_date((j.get("createdAt") or 0) / 1000),
-            "description": "\n\n".join(part.strip() for part in body if part and part.strip()),
-        }
+        yield (
+            found,
+            {
+                "job_url": j.get("hostedUrl"),
+                "title": j.get("text"),
+                "company": companies.NAMES.get(board, board.title()),
+                "location": location,
+                "work_model": work_model(j.get("workplaceType"), location),
+                "employment_type": categories.get("commitment"),
+                "date_posted": iso_date((j.get("createdAt") or 0) / 1000),
+                "description": "\n\n".join(part.strip() for part in body if part and part.strip()),
+            },
+        )
 
 
 def ashby_jobs(board, data):
@@ -567,18 +615,21 @@ def ashby_jobs(board, data):
         for entry in entries:
             address = entry.get("address") or {}
             found |= countries_in((address.get("postalAddress") or address).get("addressCountry"))
-        yield found, {
-            "job_url": j.get("jobUrl"),
-            "title": j.get("title"),
-            "company": companies.NAMES.get(board, board.title()),
-            "location": location,
-            "work_model": work_model(
-                j.get("workplaceType"), "remote" if j.get("isRemote") else "", location
-            ),
-            "employment_type": j.get("employmentType"),
-            "date_posted": j.get("publishedAt"),
-            "description": j.get("descriptionPlain") or clean_html(j.get("descriptionHtml")),
-        }
+        yield (
+            found,
+            {
+                "job_url": j.get("jobUrl"),
+                "title": j.get("title"),
+                "company": companies.NAMES.get(board, board.title()),
+                "location": location,
+                "work_model": work_model(
+                    j.get("workplaceType"), "remote" if j.get("isRemote") else "", location
+                ),
+                "employment_type": j.get("employmentType"),
+                "date_posted": j.get("publishedAt"),
+                "description": j.get("descriptionPlain") or clean_html(j.get("descriptionHtml")),
+            },
+        )
 
 
 BOARD_PARSERS = {"greenhouse": greenhouse_jobs, "lever": lever_jobs, "ashby": ashby_jobs}
@@ -621,20 +672,24 @@ def companies_fetch(target, keywords, limit):
                 if exc.fatal:  # refused or rate limited: leave that platform alone
                     blocked.add(platform)
                 continue
-            groups.append([
-                make_row(
-                    platform,
-                    country=target or (next(iter(found)) if len(found) == 1 else None),
-                    url=job["job_url"],
-                    **{k: v for k, v in job.items() if k != "job_url"},
-                )
-                for found, job in jobs
-                if not target or target in found
-            ])
+            groups.append(
+                [
+                    make_row(
+                        platform,
+                        country=target or (next(iter(found)) if len(found) == 1 else None),
+                        url=job["job_url"],
+                        **{k: v for k, v in job.items() if k != "job_url"},
+                    )
+                    for found, job in jobs
+                    if not target or target in found
+                ]
+            )
     except KeyboardInterrupt:
         raise Stopped(interleave(groups)) from None
     if failed:
-        print(f"[companies] không đọc được {len(failed)} công ty: {'; '.join(failed[:5])}", flush=True)
+        print(
+            f"[companies] không đọc được {len(failed)} công ty: {'; '.join(failed[:5])}", flush=True
+        )
         if not groups:
             raise SourceStop(f"lỗi: không đọc được công ty nào ({failed[0]})")
     yield from interleave(groups)
@@ -643,9 +698,7 @@ def companies_fetch(target, keywords, limit):
 # --- Adzuna: official API, free key from https://developer.adzuna.com ----------
 
 # The official docs publish no country list; this one comes from third parties.
-ADZUNA_COUNTRIES = (
-    "AT AU BE BR CA CH DE ES FR GB IN IT MX NL NZ PL SG US ZA".split()
-)
+ADZUNA_COUNTRIES = "AT AU BE BR CA CH DE ES FR GB IN IT MX NL NZ PL SG US ZA".split()
 
 
 def adzuna_targets(selection):
@@ -672,9 +725,7 @@ def adzuna_fetch(target, keywords, limit):
                 "content-type": "application/json",
                 **query,
             }
-            results = request_json("GET", f"{base}/{page}", params=params).get(
-                "results", []
-            )
+            results = request_json("GET", f"{base}/{page}", params=params).get("results", [])
             for j in results[: cap - got if cap else None]:
                 got += 1
                 salary = None
@@ -720,9 +771,7 @@ def jooble_targets(selection):
     targets = [c for c in wanted if get_key(jooble_key_name(c))]
     if selection is None:
         return targets, {} if targets else {None: "chưa có JOOBLE_API_KEY_<mã nước>"}
-    return targets, {
-        c: f"chưa có {jooble_key_name(c)}" for c in wanted if c not in targets
-    }
+    return targets, {c: f"chưa có {jooble_key_name(c)}" for c in wanted if c not in targets}
 
 
 def jooble_fetch(target, keywords, limit):
@@ -760,8 +809,34 @@ def jooble_fetch(target, keywords, limit):
             page += 1
 
 
+# Register expanded multi-market keyless & optional keyed crawlers.
+from crawlers import (  # noqa: E402 - avoids circular imports during module init
+    ats_extra,
+    cn_boards,
+    de_arbeitsagentur,
+    glints,
+    jp_boards,
+    kr_boards,
+    optional_keyed,
+    sg_mcf,
+    us_themuse,
+)
+
 # In the order they run and are listed: no key needed first.
 API_SOURCES = {
+    "de_arbeitsagentur": (
+        de_arbeitsagentur.arbeitsagentur_targets,
+        de_arbeitsagentur.arbeitsagentur_fetch,
+    ),
+    "sg_mcf": (sg_mcf.sg_mcf_targets, sg_mcf.sg_mcf_fetch),
+    "glints": (glints.glints_targets, glints.glints_fetch),
+    "us_themuse": (us_themuse.themuse_targets, us_themuse.themuse_fetch),
+    "jp_boards": (jp_boards.jp_boards_targets, jp_boards.jp_boards_fetch),
+    "kr_boards": (kr_boards.kr_boards_targets, kr_boards.kr_boards_fetch),
+    "cn_boards": (cn_boards.cn_boards_targets, cn_boards.cn_boards_fetch),
+    "smartrecruiters": (any_targets, ats_extra.smartrecruiters_fetch),
+    "workable": (any_targets, ats_extra.workable_fetch),
+    "recruitee": (any_targets, ats_extra.recruitee_fetch),
     "jobtech": (jobtech_targets, jobtech_fetch),
     "arbeitnow": (arbeitnow_targets, arbeitnow_fetch),
     "jobicy": (jobicy_targets, jobicy_fetch),
@@ -770,7 +845,9 @@ API_SOURCES = {
     "companies": (any_targets, companies_fetch),
     "remotive": (any_targets, remotive_fetch),
     "adzuna": (adzuna_targets, adzuna_fetch),
+    "gb_reed": (optional_keyed.gb_reed_targets, optional_keyed.gb_reed_fetch),
     "jooble": (jooble_targets, jooble_fetch),
+    "us_usajobs": (optional_keyed.us_usajobs_targets, optional_keyed.us_usajobs_fetch),
 }
-KEYED = ("adzuna", "jooble")
+KEYED = ("adzuna", "gb_reed", "jooble", "us_usajobs")
 REMOTE_ONLY = {"jobicy", "himalayas", "remoteok", "remotive"}

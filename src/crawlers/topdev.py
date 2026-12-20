@@ -5,7 +5,7 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 
-from crawlers.base import write_jsonl
+from crawlers.base import make_run_id, utc_now_iso, write_jsonl
 from crawlers.browser import browser
 
 LIST_URL = "https://topdev.vn/jobs/search"
@@ -33,9 +33,7 @@ def parse_cards(soup: BeautifulSoup) -> list[dict]:
         salary_span = card.find("span", string=lambda t: t and "salary" in t.lower())
         grid = card.select_one("div.mt-2.grid")
         grid_spans = (
-            [s.get_text(strip=True) for s in grid.select("span.line-clamp-1")]
-            if grid
-            else []
+            [s.get_text(strip=True) for s in grid.select("span.line-clamp-1")] if grid else []
         )
         skills = [a.get_text(strip=True) for a in card.select("a.line-clamp-1.h-6")]
         posted_span = card.select_one("span.text-xs.text-text-500")
@@ -48,9 +46,7 @@ def parse_cards(soup: BeautifulSoup) -> list[dict]:
                 "title": title,
                 "company": company.get_text(strip=True) if company else None,
                 "location": grid_spans[0] if grid_spans else None,
-                "experience_level": ", ".join(grid_spans[1:])
-                if len(grid_spans) > 1
-                else None,
+                "experience_level": ", ".join(grid_spans[1:]) if len(grid_spans) > 1 else None,
                 "salary": salary_span.get_text(strip=True) if salary_span else None,
                 "posted_at": posted_span.get_text(strip=True) if posted_span else None,
                 "skills": skills,
@@ -72,7 +68,8 @@ def main() -> None:
     parser.add_argument("--pages", type=int, default=194)
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--headless", action="store_true")
-    parser.add_argument("--out", type=str, default="data/raw/topdev.jsonl")
+    parser.add_argument("--out", type=str, default="data/01_raw/crawl/topdev-VN.jsonl")
+    parser.add_argument("--run-id", type=str, default="")
     args = parser.parse_args()
 
     out = Path(args.out)
@@ -80,6 +77,7 @@ def main() -> None:
     if out.exists():
         out.unlink()
 
+    run_id = args.run_id or make_run_id()
     total = 0
     with browser(headless=args.headless) as b:
         page = b.new_page()
@@ -89,7 +87,7 @@ def main() -> None:
                 break
             if args.limit and total + len(rows) > args.limit:
                 rows = rows[: args.limit - total]
-            write_jsonl(out, rows)
+            write_jsonl(out, rows, run_id=run_id, scraped_at=utc_now_iso())
             total += len(rows)
             print(f"page {page_num}: {len(rows)} jobs (total {total})", flush=True)
             if args.limit and total >= args.limit:

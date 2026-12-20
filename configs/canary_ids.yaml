@@ -1,0 +1,315 @@
+# Bộ 28 bản ghi mẫu cố định (Canary Samples) để kiểm toán xuyên suốt Bước 01 -> Bước 06.
+# Phủ đủ 6 ngôn ngữ (EN/VI/ZH/JA/KO/DE), ca trùng đa sàn VN, CJK viết liền, tách từ công nghệ dễ nhầm,
+# nguồn REMOTE_ONLY, mô tả cắt ngắn, tin phi CNTT và tin hết hạn.
+
+version: "1.0"
+expected_count: 28
+
+canaries:
+  - canary_id: CANARY_01_VN_BACKEND_DUP_A
+    language: vi
+    scenario: "Cặp tin VN trùng đa sàn (bản ITviec có full JD dài hơn -> phải giữ)"
+    expected_stage_outcome: kept
+    expected_country: VN
+    expected_city_norm: ho_chi_minh
+    expected_it_status: it_confirmed
+    expected_role_family: backend
+    expected_seniority: senior
+    expected_work_mode: hybrid
+    expected_technologies: [Java, Spring Boot, PostgreSQL, Docker]
+
+  - canary_id: CANARY_02_VN_BACKEND_DUP_B
+    language: vi
+    scenario: "Cặp tin VN trùng đa sàn (bản TopCV mô tả ngắn hơn -> phải đánh dấu is_fp_dup=True)"
+    expected_stage_outcome: fp_duplicate
+    expected_country: VN
+    expected_city_norm: ho_chi_minh
+    expected_it_status: it_confirmed
+    expected_role_family: backend
+    expected_seniority: senior
+    expected_work_mode: hybrid
+    expected_technologies: [Java, Spring Boot]
+
+  - canary_id: CANARY_03_VN_URL_DUP
+    language: vi
+    scenario: "Trùng exact job_url kèm query tracking (?utm_source=...) -> đẩy step03_url_dups"
+    expected_stage_outcome: quarantine_step03_url_dup
+    expected_country: VN
+    expected_city_norm: ha_noi
+    expected_it_status: null
+
+  - canary_id: CANARY_04_VN_FRESHER_QA
+    language: vi
+    scenario: "Tin tiếng Việt thuần: Thực tập / Fresher Kiểm thử phần mềm tại Đà Nẵng"
+    expected_stage_outcome: kept
+    expected_country: VN
+    expected_city_norm: da_nang
+    expected_it_status: it_confirmed
+    expected_role_family: qa_test
+    expected_seniority: fresher
+    expected_work_mode: onsite
+    expected_technologies: [Selenium, Playwright]
+
+  - canary_id: CANARY_05_VN_NON_IT_HR
+    language: vi
+    scenario: "Tin phi CNTT tiếng Việt lọt từ sàn hỗn hợp (Chuyên viên Tuyển dụng Nhân sự)"
+    expected_stage_outcome: quarantine_step04_non_it
+    expected_country: VN
+    expected_city_norm: ho_chi_minh
+    expected_it_status: non_it
+
+  - canary_id: CANARY_06_ZH_CJK_JOINED_PYTHON
+    language: zh
+    scenario: "Chuỗi CJK viết liền '熟悉Python开发' + '后端' tại Hàng Châu (test lookaround chống lỗi \\b)"
+    expected_stage_outcome: kept
+    expected_country: CN
+    expected_city_norm: hangzhou
+    expected_it_status: it_confirmed
+    expected_role_family: backend
+    expected_seniority: senior
+    expected_work_mode: onsite
+    expected_technologies: [Python, Django, MySQL, Redis]
+
+  - canary_id: CANARY_07_ZH_REMOTE_GOLANG
+    language: zh
+    scenario: "Tin Trung Quốc '远程' + '应届生' + 'Golang' (tránh bắt trần từ 'go')"
+    expected_stage_outcome: kept
+    expected_country: CN
+    expected_city_norm: shanghai
+    expected_it_status: it_confirmed
+    expected_role_family: backend
+    expected_seniority: fresher
+    expected_work_mode: remote
+    expected_technologies: [Go, Kubernetes]
+
+  - canary_id: CANARY_08_ZH_NON_IT_SALES
+    language: zh
+    scenario: "Tin phi CNTT tiếng Trung (销售经理)"
+    expected_stage_outcome: quarantine_step04_non_it
+    expected_country: CN
+    expected_city_norm: beijing
+    expected_it_status: non_it
+
+  - canary_id: CANARY_09_JA_CJK_JOINED_REACT
+    language: ja
+    scenario: "Chuỗi Nhật viết liền 'React経験者' + 'フロントエンド' + 'フルリモート' tại Shibuya (Tokyo)"
+    expected_stage_outcome: kept
+    expected_country: JP
+    expected_city_norm: tokyo
+    expected_it_status: it_confirmed
+    expected_role_family: frontend
+    expected_seniority: mid
+    expected_work_mode: remote
+    expected_technologies: [React, TypeScript, Next.js]
+
+  - canary_id: CANARY_10_JA_NEWGRAD_EMBEDDED
+    language: ja
+    scenario: "Tin Nhật '新卒' + '組込み' + 'C++ / Embedded C' tại Osaka"
+    expected_stage_outcome: kept
+    expected_country: JP
+    expected_city_norm: osaka
+    expected_it_status: it_confirmed
+    expected_role_family: embedded_iot
+    expected_seniority: fresher
+    expected_work_mode: onsite
+    expected_technologies: [C++, C, Linux]
+
+  - canary_id: CANARY_11_KO_PANGYO_BACKEND
+    language: ko
+    scenario: "Tin Hàn Quốc tại '판교' (Pangyo) '백엔드 개발자' + '신입' + '하이브리드'"
+    expected_stage_outcome: kept
+    expected_country: KR
+    expected_city_norm: pangyo
+    expected_it_status: it_confirmed
+    expected_role_family: backend
+    expected_seniority: fresher
+    expected_work_mode: hybrid
+    expected_technologies: [Java, Spring Boot, Kafka]
+
+  - canary_id: CANARY_12_KO_SENIOR_GAME
+    language: ko
+    scenario: "Tin Hàn Quốc tại '서울 강남' '시니어 게임 개발' + 'Unreal Engine' + 'C++'"
+    expected_stage_outcome: kept
+    expected_country: KR
+    expected_city_norm: seoul
+    expected_it_status: it_confirmed
+    expected_role_family: game
+    expected_seniority: senior
+    expected_work_mode: onsite
+    expected_technologies: [C++, Unreal Engine]
+
+  - canary_id: CANARY_13_DE_ARBEITSAGENTUR_SAP
+    language: de
+    scenario: "Tin Đức 'SAP-Berater (m/w/d)' tại 'München' với 'Homeoffice'"
+    expected_stage_outcome: kept
+    expected_country: DE
+    expected_city_norm: munich
+    expected_it_status: it_confirmed
+    expected_role_family: erp_consulting
+    expected_seniority: mid
+    expected_work_mode: remote
+    expected_technologies: [SAP, ABAP]
+
+  - canary_id: CANARY_14_DE_DEVOPS_KOLN
+    language: de
+    scenario: "Tin Đức 'Senior DevOps Engineer' tại 'Köln' với 'hybrides Arbeiten'"
+    expected_stage_outcome: kept
+    expected_country: DE
+    expected_city_norm: cologne
+    expected_it_status: it_confirmed
+    expected_role_family: devops_cloud
+    expected_seniority: senior
+    expected_work_mode: hybrid
+    expected_technologies: [Docker, Kubernetes, Terraform, AWS]
+
+  - canary_id: CANARY_15_EN_JAVA_VS_JS_TRAP
+    language: en
+    scenario: "Bẫy phân biệt JavaScript (không được bắt nhầm Java) + Fullstack tại London"
+    expected_stage_outcome: kept
+    expected_country: GB
+    expected_city_norm: london
+    expected_it_status: it_confirmed
+    expected_role_family: fullstack
+    expected_seniority: mid
+    expected_work_mode: hybrid
+    expected_technologies: [JavaScript, TypeScript, React, Node.js]
+
+  - canary_id: CANARY_16_EN_CSHARP_DOTNET_TRAP
+    language: en
+    scenario: "Bẫy phân biệt C# / .NET (không được bắt nhầm C hay C++) tại Sydney"
+    expected_stage_outcome: kept
+    expected_country: AU
+    expected_city_norm: sydney
+    expected_it_status: it_confirmed
+    expected_role_family: backend
+    expected_seniority: senior
+    expected_work_mode: hybrid
+    expected_technologies: [C#, .NET, SQL Server, Azure]
+
+  - canary_id: CANARY_17_EN_BANNED_BARE_WORDS_TRAP
+    language: en
+    scenario: "Bẫy từ đơn mơ hồ ('we go fast', 'spark joy', 'spring into action') -> KHÔNG được bắt Go/Spark/Spring"
+    expected_stage_outcome: kept
+    expected_country: US
+    expected_city_norm: bay_area
+    expected_it_status: it_confirmed
+    expected_role_family: data
+    expected_seniority: mid
+    expected_work_mode: onsite
+    expected_technologies: [Python, SQL, Snowflake]
+
+  - canary_id: CANARY_18_EN_DISAMBIGUATED_SPARK_R
+    language: en
+    scenario: "Cụm định danh rõ 'Apache Spark', 'PySpark', 'R programming' tại Bengaluru"
+    expected_stage_outcome: kept
+    expected_country: IN
+    expected_city_norm: bengaluru
+    expected_it_status: it_confirmed
+    expected_role_family: data
+    expected_seniority: senior
+    expected_work_mode: hybrid
+    expected_technologies: [Python, Apache Spark, R, Airflow]
+
+  - canary_id: CANARY_19_EN_AI_ML_LEAD
+    language: en
+    scenario: "Staff / Lead ML Engineer tại Singapore (one-north) với PyTorch & LangChain"
+    expected_stage_outcome: kept
+    expected_country: SG
+    expected_city_norm: singapore
+    expected_it_status: it_confirmed
+    expected_role_family: ai_ml
+    expected_seniority: lead_manager
+    expected_work_mode: hybrid
+    expected_technologies: [Python, PyTorch, LangChain, AWS]
+
+  - canary_id: CANARY_20_EN_SECURITY_APPSEC
+    language: en
+    scenario: "Senior Application Security Engineer (AppSec / DevSecOps) tại Austin, TX"
+    expected_stage_outcome: kept
+    expected_country: US
+    expected_city_norm: austin
+    expected_it_status: it_confirmed
+    expected_role_family: security
+    expected_seniority: senior
+    expected_work_mode: remote
+    expected_technologies: [Python, AWS, Kubernetes]
+
+  - canary_id: CANARY_21_EN_MOBILE_FLUTTER
+    language: en
+    scenario: "Junior Mobile Developer (Flutter & SwiftUI) tại TP.HCM"
+    expected_stage_outcome: kept
+    expected_country: VN
+    expected_city_norm: ho_chi_minh
+    expected_it_status: it_confirmed
+    expected_role_family: mobile
+    expected_seniority: junior
+    expected_work_mode: onsite
+    expected_technologies: [Flutter, Dart, Swift, iOS]
+
+  - canary_id: CANARY_22_REMOTE_ONLY_SOURCE
+    language: en
+    scenario: "Tin từ nguồn is_remote_only_source=True (himalayas) -> giữ ở processed nhưng CẤM lọt mart workmode"
+    expected_stage_outcome: kept_exclude_workmode_mart
+    expected_country: US
+    expected_city_norm: null
+    expected_it_status: it_confirmed
+    expected_role_family: devops_cloud
+    expected_seniority: senior
+    expected_work_mode: remote
+    expected_technologies: [Terraform, AWS, Docker]
+
+  - canary_id: CANARY_23_TRUNCATED_SNIPPET
+    language: en
+    scenario: "Tin từ nguồn snippet (description_truncated=True) -> has_full_description=False, CẤM lọt mart co-occurrence"
+    expected_stage_outcome: kept_exclude_cooccurrence_mart
+    expected_country: GB
+    expected_city_norm: manchester
+    expected_it_status: it_confirmed
+    expected_role_family: backend
+    expected_seniority: unspecified
+    expected_work_mode: unspecified
+    expected_technologies: [Python]
+
+  - canary_id: CANARY_24_AMBIGUOUS_PM_CONFIRMED_IT
+    language: en
+    scenario: "Tiêu đề lưỡng tính 'Product Manager' nhưng JD chứa đủ >= 2 tín hiệu công nghệ -> it_confirmed (ba_pm_product)"
+    expected_stage_outcome: kept
+    expected_country: SG
+    expected_city_norm: singapore
+    expected_it_status: it_confirmed
+    expected_role_family: ba_pm_product
+    expected_seniority: mid
+    expected_work_mode: hybrid
+    expected_technologies: [SQL, Tableau, GraphQL]
+
+  - canary_id: CANARY_25_AMBIGUOUS_CONSULTANT_REMAINS
+    language: en
+    scenario: "Tiêu đề lưỡng tính 'Business Consultant' và JD không đủ tín hiệu kỹ năng IT -> ambiguous"
+    expected_stage_outcome: kept_ambiguous
+    expected_country: DE
+    expected_city_norm: frankfurt
+    expected_it_status: ambiguous
+
+  - canary_id: CANARY_26_NON_IT_MAKE_IT_HAPPEN
+    language: en
+    scenario: "Bẫy từ 'IT' viết thường ('Make it happen: Sales Manager') -> non_it"
+    expected_stage_outcome: quarantine_step04_non_it
+    expected_country: US
+    expected_city_norm: new_york
+    expected_it_status: non_it
+
+  - canary_id: CANARY_27_EXPIRED_TECHNICAL_DROP
+    language: en
+    scenario: "Tin hết hạn (expires < scraped_at) -> đẩy step02_technical kèm drop_reason='expired'"
+    expected_stage_outcome: quarantine_step02_technical
+    expected_country: GB
+    expected_city_norm: london
+    expected_it_status: null
+
+  - canary_id: CANARY_28_UNKNOWN_COUNTRY_DROP
+    language: en
+    scenario: "Tin có location='Worldwide' không xác định được quốc gia -> đẩy step02_technical kèm drop_reason='unknown_country'"
+    expected_stage_outcome: quarantine_step02_technical
+    expected_country: UNKNOWN
+    expected_city_norm: null
+    expected_it_status: null

@@ -1,0 +1,17 @@
+iso2_code,year,quarter,language,num_pushers
+VN,2021,4,JavaScript,90000
+VN,2021,4,Python,55000
+VN,2021,4,Java,50000
+VN,2021,4,TypeScript,28000
+VN,2026,3,Python,165000
+VN,2026,3,TypeScript,145000
+VN,2026,3,JavaScript,140000
+VN,2026,3,Java,95000
+US,2021,4,JavaScript,2100000
+US,2021,4,Python,1900000
+US,2026,3,Python,3900000
+US,2026,3,TypeScript,3200000
+US,2026,3,JavaScript,2950000
+DE,2026,3,Python,520000
+DE,2026,3,TypeScript,440000
+DE,2026,3,Java,310000

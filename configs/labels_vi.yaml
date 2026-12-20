@@ -1,0 +1,83 @@
+# Từ điển nhãn hiển thị Tiếng Việt duy nhất cho tầng Mart (05_marts) và Biểu đồ (outputs/figures).
+# Không dùng nhãn tiếng Anh rời rạc hay tự dịch rải rác trong code biểu đồ.
+
+countries:
+  VN: Việt Nam
+  SG: Singapore
+  CN: Trung Quốc
+  JP: Nhật Bản
+  KR: Hàn Quốc
+  IN: Ấn Độ
+  AU: Úc
+  US: Mỹ
+  DE: Đức
+  GB: Anh
+
+regions:
+  southeast_asia: Đông Nam Á
+  east_asia: Đông Á
+  south_asia: Nam Á
+  oceania: Châu Đại Dương
+  north_america_europe: Bắc Mỹ & Châu Âu
+
+roles:
+  backend: Lập trình Backend
+  frontend: Lập trình Frontend
+  fullstack: Lập trình Fullstack
+  mobile: Lập trình Di động (Mobile)
+  data: Kỹ sư & Phân tích Dữ liệu (Data)
+  ai_ml: Trí tuệ nhân tạo & Học máy (AI/ML)
+  devops_cloud: DevOps & Hạ tầng Đám mây
+  qa_test: Kiểm thử Phần mềm (QA/QC)
+  security: An toàn & Bảo mật Thông tin
+  embedded_iot: Hệ thống Nhúng & IoT
+  erp_consulting: Tư vấn & Triển khai ERP/SAP
+  it_support_infra: Vận hành Hạ tầng & Hỗ trợ IT
+  game: Phát triển Game
+  ba_pm_product: Phân tích Nghiệp vụ & Quản lý Sản phẩm/Dự án
+  software_other: Kỹ sư Phần mềm (Nhóm khác)
+
+seniority:
+  intern: Thực tập sinh (Intern)
+  fresher: Mới tốt nghiệp (Fresher)
+  junior: Sơ cấp (Junior)
+  mid: Trung cấp (Mid-level)
+  senior: Cao cấp (Senior)
+  lead_manager: Trưởng nhóm / Quản lý (Lead/Manager)
+  unspecified: Không nêu rõ
+
+work_mode:
+  remote: Làm việc từ xa (Remote)
+  hybrid: Kết hợp linh hoạt (Hybrid)
+  onsite: Tại văn phòng (Onsite)
+  unspecified: Không nêu rõ
+
+vn_cities:
+  ho_chi_minh: TP. Hồ Chí Minh
+  ha_noi: Hà Nội
+  da_nang: Đà Nẵng
+  can_tho: Cần Thơ
+  hai_phong: Hải Phòng
+  binh_duong: Bình Dương
+  hue: Huế
+  bac_ninh: Bắc Ninh
+  dong_nai: Đồng Nai
+  nha_trang: Nha Trang
+  hung_yen: Hưng Yên
+  other_vn: Tỉnh/Thành phố khác
+  unspecified_vn: Không ghi rõ TP / Remote
+
+vn_history_metrics:
+  vn_it_developers_total: Tổng số kỹ sư CNTT
+  github_active_developers_vn: Tài khoản lập trình viên GitHub
+
+tracks:
+  track1_longitudinal: "Luồng 1 — Dữ liệu vĩ mô & khảo sát đa năm (2021–2026)"
+  track2_job_postings: "Luồng 2 — Tin tuyển dụng thực tế đa quốc gia (2026)"
+
+warnings:
+  low_n: "Cảnh báo cỡ mẫu nhỏ (n < 200)"
+  remote_only_excluded: "Đã loại các nguồn chỉ đăng tin Remote (Jobicy, Himalayas, RemoteOK, Remotive)"
+  full_jd_only: "Chỉ tính trên các tin tuyển dụng có mô tả công việc đầy đủ (has_full_description = True)"
+  jp_expat_bias: "Lưu ý: nguồn JapanDev/TokyoDev thiên về nhóm kỹ sư nói tiếng Anh tại Nhật"
+  us_public_excluded: "Không trộn việc làm khu vực công USAJOBS vào tỷ trọng thị trường tư nhân Mỹ"

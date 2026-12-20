@@ -12,7 +12,7 @@ from urllib.parse import urlencode
 from bs4 import BeautifulSoup
 
 from crawlers import countries
-from crawlers.base import interactive_scrape
+from crawlers.base import interactive_scrape, make_run_id
 from crawlers.browser import webkit_context
 
 PROFILE_DIR = "data/linkedin-profile-webkit"
@@ -27,6 +27,8 @@ def search_url(code: str | None, keywords: str) -> str:
         "f_TPR": "r2592000",
     }
     return "https://www.linkedin.com/jobs/search/?" + urlencode(query)
+
+
 JOBS_SELECTOR = "a[href*='/jobs/view/']"
 
 
@@ -81,9 +83,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Crawl LinkedIn jobs (manual login)")
     parser.add_argument("--headless", action="store_true")
     parser.add_argument("--scrolls", type=int, default=40)
-    parser.add_argument("--out", type=str, default="data/raw/linkedin.jsonl")
+    parser.add_argument("--out", type=str, default="data/01_raw/crawl/linkedin.jsonl")
     parser.add_argument("--country", default="VN", help="country name, ISO code or all")
     parser.add_argument("--keywords", default=DEFAULT_KEYWORDS)
+    parser.add_argument("--run-id", type=str, default="")
     args = parser.parse_args()
 
     selection = countries.parse_selection(args.country)
@@ -101,6 +104,7 @@ def main() -> None:
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
 
+    run_id = args.run_id or make_run_id()
     with webkit_context(PROFILE_DIR, headless=args.headless) as ctx:
         page = ctx.new_page()
         page.goto(search_url(code, args.keywords), wait_until="domcontentloaded", timeout=60000)
@@ -109,7 +113,7 @@ def main() -> None:
             "Log in (if asked) and scroll through pages. Scraping continuously — Ctrl+C to finish.",
             flush=True,
         )
-        interactive_scrape(page, parse_with_country, out, label="linkedin")
+        interactive_scrape(page, parse_with_country, out, label="linkedin", run_id=run_id)
 
     print(f"done -> {out}")
 

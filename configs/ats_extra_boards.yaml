@@ -1,0 +1,45 @@
+# Danh sách seed các công ty công nghệ dùng Public ATS (SmartRecruiters, Workable, Recruitee)
+# phủ 10 quốc gia đại diện (đặc biệt bổ sung mạnh cho VN, SG, DE, GB, AU, IN, JP, KR, CN, US).
+# Toàn bộ đều là JSON API công khai KHÔNG CẦN API KEY.
+
+smartrecruiters:
+  - Visa
+  - BoschGroup
+  - Skechers
+  - Ubisoft2
+  - WesternDigital
+  - PublicisGroupe
+  - NielsenIQ
+  - ServiceNow
+  - Square
+  - LinkedIn
+  - AveryDennison
+  - Equinix
+  - HitachiEnergy
+  - Deloitte6
+  - Eurofins
+  - Zalando
+
+workable:
+  - carousell
+  - homage
+  - kumu
+  - holistics
+  - kms-technology
+  - amanotes
+  - begroup
+  - nextpay
+  - sky-mavis
+  - nash-tech
+
+recruitee:
+  - bunq
+  - hotjar
+  - personio
+  - sennder
+  - flixbus
+  - backbase
+  - messagebird
+  - adverity
+  - nordsecurity
+  - remote

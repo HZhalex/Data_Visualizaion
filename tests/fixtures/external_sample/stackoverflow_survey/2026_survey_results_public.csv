@@ -1,0 +1,5 @@
+ResponseId,Country,RemoteWork,YearsCodePro,DevType,LanguageHaveWorkedWith,ConvertedCompYearly,AISelect
+1,Viet Nam,"Hybrid (some remote, some in-person)",4,Developer; back-end,Python;TypeScript;JavaScript,26000,Yes
+2,Viet Nam,Remote,6,Developer; AI,Python;TypeScript;Rust,35000,Yes
+3,United States of America,"Hybrid (some remote, some in-person)",7,Data engineer,Python;TypeScript;SQL,185000,Yes
+4,Germany,Remote,5,DevOps specialist,Python;Go;TypeScript,105000,Yes

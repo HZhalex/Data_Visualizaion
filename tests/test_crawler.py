@@ -1,4 +1,5 @@
 import argparse
+import os
 import unicodedata
 from pathlib import Path
 
@@ -13,9 +14,20 @@ from crawlers.linkedin import parse_jobs
 
 @pytest.mark.parametrize(
     "text, code",
-    [("Anh", "GB"), ("Mỹ", "US"), ("Thái", "TH"), ("thai lan", "TH"), ("uk", "GB"),
-     ("duc", "DE"), (unicodedata.normalize("NFD", "Đức"), "DE"), ("Áo", "AT"),
-     ("AO", "AO"), ("MY", "MY"), ("Thụy Sỹ", "CH"), ("Việt Nam", "VN")],
+    [
+        ("Anh", "GB"),
+        ("Mỹ", "US"),
+        ("Thái", "TH"),
+        ("thai lan", "TH"),
+        ("uk", "GB"),
+        ("duc", "DE"),
+        (unicodedata.normalize("NFD", "Đức"), "DE"),
+        ("Áo", "AT"),
+        ("AO", "AO"),
+        ("MY", "MY"),
+        ("Thụy Sỹ", "CH"),
+        ("Việt Nam", "VN"),
+    ],
 )
 def test_resolve_country(text, code):
     assert countries.resolve(text) == code
@@ -39,9 +51,7 @@ def test_selection():
 def test_it_title_filter():
     wanted = ["Softwareentwickler (m/w/d)", "IT Administrator", "Senior Data Engineer"]
     assert all(sources.IT_TITLE.search(t) for t in wanted)
-    assert not any(
-        sources.IT_TITLE.search(t) for t in ["Make it happen: Sales", "Sales Manager"]
-    )
+    assert not any(sources.IT_TITLE.search(t) for t in ["Make it happen: Sales", "Sales Manager"])
 
 
 class Reply:
@@ -67,10 +77,16 @@ def api(monkeypatch, tmp_path):
 
 
 def test_limit_is_shared_between_queries(api):
-    api(lambda m, u, **kw: Reply({"jobs": [
-        {"link": f"{kw['json']['keywords']}|{kw['json']['page']}|{i}"}
-        for i in range(20)
-    ]}))
+    api(
+        lambda m, u, **kw: Reply(
+            {
+                "jobs": [
+                    {"link": f"{kw['json']['keywords']}|{kw['json']['page']}|{i}"}
+                    for i in range(20)
+                ]
+            }
+        )
+    )
     rows = list(sources.jooble_fetch("TH", [], 60))
     assert len(rows) == 60
     assert len({r["job_url"].split("|")[0] for r in rows}) == len(sources.JOOBLE_QUERIES)
@@ -116,7 +132,8 @@ def test_save_keys_keeps_other_lines(monkeypatch, tmp_path):
     envfile.write_text("OTHER=1\nADZUNA_APP_ID=old\n")
     sources.set_keys({"ADZUNA_APP_ID": "new", "ADZUNA_APP_KEY": "  "})
     assert envfile.read_text() == "OTHER=1\nADZUNA_APP_ID=new\n"
-    assert envfile.stat().st_mode & 0o777 == 0o600
+    if os.name != "nt":
+        assert envfile.stat().st_mode & 0o777 == 0o600
     with pytest.raises(ValueError):
         sources.set_keys({"X": "a\nY=b"})
 
@@ -144,8 +161,12 @@ def test_board_only_gets_flags_it_accepts(name, tmp_path, monkeypatch):
     assert all(f'"{flag}"' in source.read_text() for flag in flags)
 
 
-@pytest.mark.parametrize("outcome, status", [(1, "lỗi (mã thoát 1)"), (KeyboardInterrupt, "đã dừng")])
-def test_board_keeps_what_it_got_when_it_fails_or_is_stopped(outcome, status, tmp_path, monkeypatch):
+@pytest.mark.parametrize(
+    "outcome, status", [(1, "lỗi (mã thoát 1)"), (KeyboardInterrupt, "đã dừng")]
+)
+def test_board_keeps_what_it_got_when_it_fails_or_is_stopped(
+    outcome, status, tmp_path, monkeypatch
+):
     (tmp_path / "itviec.jsonl").write_text('{"job_url": "old"}\n')
 
     def half_a_run(cmd, interactive):

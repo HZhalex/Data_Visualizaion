@@ -222,7 +222,38 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# crawled data, API keys, logged-in LinkedIn profile: never commit
+# Crawled/processed data, API keys, logged-in browser profiles: never commit
 data/*
-!data/.gitkeep
+!data/README.md
+!data/01_raw/
+data/01_raw/*
+!data/01_raw/README.md
+!data/01_raw/.gitkeep
+!data/01_raw/crawl/
+data/01_raw/crawl/*
+!data/01_raw/crawl/.gitkeep
+!data/01_raw/external/
+data/01_raw/external/*
+!data/01_raw/external/.gitkeep
+!data/01_raw/external/vn_history/
+data/01_raw/external/vn_history/*
+!data/01_raw/external/vn_history/.gitkeep
+!data/02_staging/
+data/02_staging/*
+!data/02_staging/.gitkeep
+!data/03_quarantine/
+data/03_quarantine/*
+!data/03_quarantine/.gitkeep
+!data/04_processed/
+data/04_processed/*
+!data/04_processed/.gitkeep
+!data/05_marts/
+data/05_marts/*
+!data/05_marts/.gitkeep
+outputs/audit_logs/*
+!outputs/audit_logs/.gitkeep
+outputs/figures/*
+!outputs/figures/.gitkeep
+outputs/dry_run/
 .env*
+!.env.example

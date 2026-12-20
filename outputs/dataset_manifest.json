@@ -1,0 +1,145 @@
+{
+  "version": "0.1.0",
+  "mode": "live",
+  "generated_at_utc": "2026-12-18T11:31:02Z",
+  "git_commit": "2eb128b000e0fe9bb4d2cb6257f09812fc36cf33",
+  "row_counts": {
+    "01_raw_crawl_jsonl": 9846,
+    "02_staging_jobs": 9846,
+    "02_staging_cleaned": 9842,
+    "02_staging_deduped": 9171,
+    "02_staging_it": 8655,
+    "03_quarantine_step02_technical": 4,
+    "03_quarantine_step03_url_dups": 671,
+    "03_quarantine_step04_non_it": 516,
+    "04_processed_jobs": 8655,
+    "track1_staging_tables": {
+      "track1_github_developers.parquet": 220,
+      "track1_github_languages.parquet": 37382,
+      "track1_indeed_software.parquet": 17312,
+      "track1_layoffs.parquet": 3684,
+      "track1_stackoverflow.parquet": 391422,
+      "track1_vn_history.parquet": 4
+    }
+  },
+  "conservation": {
+    "staged_input": 9846,
+    "processed_kept": 8655,
+    "quarantine_and_dups": 1191,
+    "diff": 0,
+    "passed": true
+  },
+  "marts": {
+    "mart_t1_dev_growth_2021_2026.csv": {
+      "rows": 60,
+      "bytes": 5054,
+      "sha256": "0336ba1bf966bf60fb4a09b7d922807a2590c908dd9b8f427fed5994be7424be"
+    },
+    "mart_t1_layoffs_2021_2026.csv": {
+      "rows": 21,
+      "bytes": 937,
+      "sha256": "ddbf7267179ecfe54f9372e5e5a8a92911728bac5e5aef228ca89538fde4325c"
+    },
+    "mart_t1_tech_trends_2021_2026.csv": {
+      "rows": 360,
+      "bytes": 36903,
+      "sha256": "8bcbf55fd9ee49d239208355b403d01455ea86baf3b010828f4a1b7ade48e5b8"
+    },
+    "mart_t1_workmode_2021_2026.csv": {
+      "rows": 30,
+      "bytes": 3306,
+      "sha256": "204507a7d55d9d37a43594410ea01f21cb15b82fb0a1eb592d7c09b993e72f76"
+    },
+    "mart_t2_roles_by_country.csv": {
+      "rows": 144,
+      "bytes": 20312,
+      "sha256": "cc01a0d38187a372ca4f2f477ea813b8a81377d04f64a63d85d767da726e2502"
+    },
+    "mart_t2_seniority_by_country.csv": {
+      "rows": 69,
+      "bytes": 9201,
+      "sha256": "26e94fd1cf92727ac567d70945666f93e9687e3eee9c87111566f7a9e3484049"
+    },
+    "mart_t2_tech_cooccurrence.csv": {
+      "rows": 600,
+      "bytes": 90551,
+      "sha256": "a1d5349ed8087b5b86c5775bc9f2a8b8c56788b198ed9613487bec14e3f76201"
+    },
+    "mart_t2_vn_cities_and_history.csv": {
+      "rows": 14,
+      "bytes": 2249,
+      "sha256": "94951636d1d1c27407fa44f6107f192b9611736a6b63c82435ed1b8706c52945"
+    },
+    "mart_t2_workmode_by_country.csv": {
+      "rows": 40,
+      "bytes": 5074,
+      "sha256": "1eb1d0f85fc9acd228618bce1d2fc8fc897d5725c0d26dc780230bac4090536f"
+    }
+  },
+  "figures": {
+    "01_dev_growth_base100.png": {
+      "bytes": 455033,
+      "sha256": "edd64e6581edcb0d70f201dcee97ad52f5a1ff30b2d54c62acd0eef507590f54"
+    },
+    "01_dev_growth_base100.svg": {
+      "bytes": 125031,
+      "sha256": "a1245d1401cc1b0abe1e6a1413dc21af0eae43d00e7a5af41ab5a39b07f8d239"
+    },
+    "02_global_layoffs_vs_vn_volume.png": {
+      "bytes": 355549,
+      "sha256": "90cdf19279639999b832daa1369db79516189bf33fc1743fb0a12f8007b716fc"
+    },
+    "02_global_layoffs_vs_vn_volume.svg": {
+      "bytes": 162315,
+      "sha256": "2d875236a91550285dfb096aab01bf01968c11f7db04ae105e2a08958966ada4"
+    },
+    "03_tech_rank_bump_2021_2026.png": {
+      "bytes": 511053,
+      "sha256": "9cc27fd07c4b77b98563c80b7da597b054abd6e984b4a7cc735abbb8c06ad309"
+    },
+    "03_tech_rank_bump_2021_2026.svg": {
+      "bytes": 178096,
+      "sha256": "dff495b33ad6e23362888637cef40238340c82b36cb5da91fb7be11be3727338"
+    },
+    "04_roles_structure_comparison.png": {
+      "bytes": 375431,
+      "sha256": "9b9316685877547c6568db773a9a2f0cc645889d23a40b71eab357a4f4b7e950"
+    },
+    "04_roles_structure_comparison.svg": {
+      "bytes": 179230,
+      "sha256": "502029693ecccca37ca0bd03af38aa796f1e9e1d6b4f946830d5f9c50e6d8f5b"
+    },
+    "05_seniority_gap_comparison.png": {
+      "bytes": 353283,
+      "sha256": "05c4440361ead564ccc4d8b445e4d17135d463dad9cf79f90f91632330b1b724"
+    },
+    "05_seniority_gap_comparison.svg": {
+      "bytes": 170732,
+      "sha256": "eba13e0aca9e940dfb1feb94b3ea056841c48902da46f13d0d206a040bf7c99a"
+    },
+    "06_tech_cooccurrence_heatmap.png": {
+      "bytes": 479307,
+      "sha256": "1cee73a50a6a4eb7118a92f02558ddd6a353eec44111c0ce26c3f08091bd3165"
+    },
+    "06_tech_cooccurrence_heatmap.svg": {
+      "bytes": 225079,
+      "sha256": "b773c38a42941ea85ec690ec5cd15d2caeb265addbfa9334954845292a3e300b"
+    },
+    "07_workmode_trends_and_snapshot.png": {
+      "bytes": 393845,
+      "sha256": "e6f36b456598ef24b3727c89067b0f47446115071ce0cb0b0e3897ef9a30c508"
+    },
+    "07_workmode_trends_and_snapshot.svg": {
+      "bytes": 173717,
+      "sha256": "ca03c6a407c20a8b63bad65336aaf918677d2bd646481fdd2bffa3bceca47b8a"
+    },
+    "08_vn_geographic_concentration.png": {
+      "bytes": 261890,
+      "sha256": "2127e6fb24ffd952a88f4cbf3d566555770407adda3f4cc3fb8d812bace4ada1"
+    },
+    "08_vn_geographic_concentration.svg": {
+      "bytes": 126374,
+      "sha256": "da73f8c717a53b9588e1c841048b38a95742ad5e48a75fd89c18f992a97e1de7"
+    }
+  }
+}

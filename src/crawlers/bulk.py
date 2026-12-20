@@ -22,8 +22,11 @@ LEVER_EU = "https://api.eu.lever.co/v0/postings/{}?mode=json"
 
 def all_boards() -> dict:
     """{platform: [board]}: the discovered list plus the hand-picked and your own."""
-    pairs = [tuple(line.split(":", 1)) for line in BOARDS_FILE.read_text("utf-8").splitlines()
-             if line and not line.startswith("#")]
+    pairs = [
+        tuple(line.split(":", 1))
+        for line in BOARDS_FILE.read_text("utf-8").splitlines()
+        if line and not line.startswith("#")
+    ]
     unique = {}
     for platform, board in [*companies.board_list(), *pairs]:
         unique.setdefault((platform, board.lower()), board)
@@ -54,7 +57,7 @@ def download(platform: str, board: str) -> list:
 
 
 def file_tag(selection, keywords) -> str:
-    """"" for the worldwide run, "-TH+VN" for countries, plus "-k..." for keywords."""
+    """ "" for the worldwide run, "-TH+VN" for countries, plus "-k..." for keywords."""
     tag = ""
     if selection:
         codes = "+".join(sorted(selection))
@@ -69,8 +72,7 @@ def board_rows(platform: str, board: str, selection, keywords) -> list:
     for found, job in download(platform, board):
         title = job["title"] or ""
         if not job["job_url"] or not (
-            sources.keyword_match(keywords, title) if keywords
-            else sources.IT_TITLE.search(title)
+            sources.keyword_match(keywords, title) if keywords else sources.IT_TITLE.search(title)
         ):
             continue
         if selection is None:
@@ -78,12 +80,14 @@ def board_rows(platform: str, board: str, selection, keywords) -> list:
         else:
             codes = [c for c in selection if c in found]
         for code in codes:
-            rows.append(sources.make_row(
-                platform,
-                job["job_url"],
-                country=code,
-                **{k: v for k, v in job.items() if k != "job_url"},
-            ))
+            rows.append(
+                sources.make_row(
+                    platform,
+                    job["job_url"],
+                    country=code,
+                    **{k: v for k, v in job.items() if k != "job_url"},
+                )
+            )
     return rows
 
 
@@ -175,8 +179,11 @@ class Run:
                             self.failed += 1
                     done += 1
                     if done % 100 == 0:
-                        print(f"[allcompanies] {platform}: {done}/{len(boards)} công ty, "
-                              f"tổng {self.total} tin", flush=True)
+                        print(
+                            f"[allcompanies] {platform}: {done}/{len(boards)} công ty, "
+                            f"tổng {self.total} tin",
+                            flush=True,
+                        )
             finally:
                 self.save(name, rows, complete and not self.limit)
             if self.stop.is_set():
@@ -191,8 +198,11 @@ def run(
     job = Run(selection, keywords, limit, out_dir, write_rows, chosen)
     grouped = all_boards()
     total_boards = sum(map(len, grouped.values()))
-    print(f"[allcompanies] {total_boards} công ty, mất vài giờ. Bấm Dừng lúc nào cũng được: "
-          "tin đã lấy được giữ lại, chạy lại trong ngày sẽ làm tiếp.", flush=True)
+    print(
+        f"[allcompanies] {total_boards} công ty, mất vài giờ. Bấm Dừng lúc nào cũng được: "
+        "tin đã lấy được giữ lại, chạy lại trong ngày sẽ làm tiếp.",
+        flush=True,
+    )
     threads = [
         threading.Thread(target=job.platform, args=item, daemon=True) for item in grouped.items()
     ]

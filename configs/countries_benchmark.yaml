@@ -1,0 +1,642 @@
+# 10 quốc gia đại diện 5 khu vực & từ điển thành phố công nghệ cấp 1-2 (2021-2026).
+# Được đọc bởi src/crawlers/places.py, src/processing/clean.py và src/viz/.
+
+scope:
+  start_year: 2021
+  end_year: 2026
+  focus_country: VN
+  min_sample_size_warn: 200
+  min_sample_size_hide: 30
+  excluded_metrics:
+    - salary
+    - ai_adoption
+
+countries:
+  VN:
+    name_en: Vietnam
+    name_vi: Việt Nam
+    region: southeast_asia
+    primary_languages: [vi, en]
+    is_focus: true
+    country_aliases: ["vietnam", "viet nam", "việt nam", "việt", "vn"]
+    cities:
+      ho_chi_minh:
+        label_vi: TP. Hồ Chí Minh
+        aliases:
+          - ho chi minh city
+          - ho chi minh
+          - hcmc
+          - saigon
+          - sài gòn
+          - hồ chí minh
+          - tp.hcm
+          - tp hcm
+          - tphcm
+          - thu duc
+          - thủ đức
+          - quận 7
+          - quận bảy
+          - quận 1
+          - bình thạnh
+          - tân bình
+      ha_noi:
+        label_vi: Hà Nội
+        aliases:
+          - hanoi
+          - ha noi
+          - hà nội
+          - thanh pho ha noi
+          - thành phố hà nội
+          - cầu giấy
+          - đống đa
+          - ba đình
+          - nam từ liêm
+      da_nang:
+        label_vi: Đà Nẵng
+        aliases:
+          - da nang
+          - đà nẵng
+          - danang
+      can_tho:
+        label_vi: Cần Thơ
+        aliases: ["can tho", "cần thơ"]
+      hai_phong:
+        label_vi: Hải Phòng
+        aliases: ["hai phong", "hải phòng"]
+      binh_duong:
+        label_vi: Bình Dương
+        aliases: ["binh duong", "bình dương"]
+      hue:
+        label_vi: Huế
+        aliases: ["hue", "huế", "thua thien hue", "thừa thiên huế"]
+      bac_ninh:
+        label_vi: Bắc Ninh
+        aliases: ["bac ninh", "bắc ninh"]
+      dong_nai:
+        label_vi: Đồng Nai
+        aliases: ["dong nai", "đồng nai", "bien hoa", "biên hòa"]
+      nha_trang:
+        label_vi: Nha Trang
+        aliases: ["nha trang", "khanh hoa", "khánh hòa"]
+      hung_yen:
+        label_vi: Hưng Yên
+        aliases: ["hung yen", "hưng yên"]
+
+  SG:
+    name_en: Singapore
+    name_vi: Singapore
+    region: southeast_asia
+    primary_languages: [en]
+    is_focus: false
+    country_aliases: ["singapore", "sing", "sg"]
+    cities:
+      singapore:
+        label_vi: Singapore
+        aliases:
+          - singapore
+          - central
+          - central region
+          - jurong
+          - tampines
+          - one-north
+          - changi
+          - marina bay
+          - raffles place
+
+  CN:
+    name_en: China
+    name_vi: Trung Quốc
+    region: east_asia
+    primary_languages: [zh, en]
+    is_focus: false
+    country_aliases: ["china", "prc", "trung quốc", "trung", "中国", "中國"]
+    cities:
+      beijing:
+        label_vi: Bắc Kinh
+        aliases: ["beijing", "peking", "北京"]
+      shanghai:
+        label_vi: Thượng Hải
+        aliases: ["shanghai", "上海"]
+      shenzhen:
+        label_vi: Thâm Quyến
+        aliases: ["shenzhen", "深圳"]
+      hangzhou:
+        label_vi: Hàng Châu
+        aliases: ["hangzhou", "杭州"]
+      guangzhou:
+        label_vi: Quảng Châu
+        aliases: ["guangzhou", "广州", "廣州"]
+      chengdu:
+        label_vi: Thành Đô
+        aliases: ["chengdu", "成都"]
+      nanjing:
+        label_vi: Nam Kinh
+        aliases: ["nanjing", "南京"]
+      suzhou:
+        label_vi: Tô Châu
+        aliases: ["suzhou", "苏州", "蘇州"]
+      wuhan:
+        label_vi: Vũ Hán
+        aliases: ["wuhan", "武汉", "武漢"]
+      xian:
+        label_vi: Tây An
+        aliases: ["xi'an", "xian", "西安"]
+      tianjin:
+        label_vi: Thiên Tân
+        aliases: ["tianjin", "天津"]
+      chongqing:
+        label_vi: Trùng Khánh
+        aliases: ["chongqing", "重庆", "重慶"]
+      dalian:
+        label_vi: Đại Liên
+        aliases: ["dalian", "大连", "大連"]
+      xiamen:
+        label_vi: Hạ Môn
+        aliases: ["xiamen", "厦门", "廈門"]
+      hefei:
+        label_vi: Hợp Phì
+        aliases: ["hefei", "合肥"]
+
+  JP:
+    name_en: Japan
+    name_vi: Nhật Bản
+    region: east_asia
+    primary_languages: [ja, en]
+    is_focus: false
+    country_aliases: ["japan", "nhật bản", "nhật", "日本"]
+    cities:
+      tokyo:
+        label_vi: Tokyo
+        aliases:
+          - tokyo
+          - 東京
+          - 東京都
+          - shibuya
+          - 渋谷
+          - shinjuku
+          - 新宿
+          - minato
+          - 港区
+          - chiyoda
+          - 千代田
+          - shinagawa
+          - 品川
+      osaka:
+        label_vi: Osaka
+        aliases: ["osaka", "大阪", "大阪府"]
+      fukuoka:
+        label_vi: Fukuoka
+        aliases: ["fukuoka", "福岡"]
+      yokohama:
+        label_vi: Yokohama
+        aliases: ["yokohama", "横浜"]
+      nagoya:
+        label_vi: Nagoya
+        aliases: ["nagoya", "名古屋"]
+      kyoto:
+        label_vi: Kyoto
+        aliases: ["kyoto", "京都"]
+      sapporo:
+        label_vi: Sapporo
+        aliases: ["sapporo", "札幌"]
+      kobe:
+        label_vi: Kobe
+        aliases: ["kobe", "神戸"]
+      sendai:
+        label_vi: Sendai
+        aliases: ["sendai", "仙台"]
+      chiba:
+        label_vi: Chiba
+        aliases: ["chiba", "千葉"]
+      saitama:
+        label_vi: Saitama
+        aliases: ["saitama", "埼玉"]
+
+  KR:
+    name_en: South Korea
+    name_vi: Hàn Quốc
+    region: east_asia
+    primary_languages: [ko, en]
+    is_focus: false
+    country_aliases: ["south korea", "korea", "republic of korea", "hàn quốc", "hàn", "한국", "대한민국"]
+    cities:
+      seoul:
+        label_vi: Seoul
+        aliases: ["seoul", "서울", "서울특별시", "gangnam", "강남", "yeouido", "여의도", "guro", "구로"]
+      pangyo:
+        label_vi: Pangyo / Seongnam
+        aliases: ["pangyo", "판교", "seongnam", "성남", "bundang", "분당"]
+      busan:
+        label_vi: Busan
+        aliases: ["busan", "부산"]
+      suwon:
+        label_vi: Suwon
+        aliases: ["suwon", "수원"]
+      daejeon:
+        label_vi: Daejeon
+        aliases: ["daejeon", "대전"]
+      incheon:
+        label_vi: Incheon
+        aliases: ["incheon", "인천"]
+      daegu:
+        label_vi: Daegu
+        aliases: ["daegu", "대구"]
+
+  IN:
+    name_en: India
+    name_vi: Ấn Độ
+    region: south_asia
+    primary_languages: [en]
+    is_focus: false
+    country_aliases: ["india", "ấn độ", "ấn"]
+    cities:
+      bengaluru:
+        label_vi: Bengaluru
+        aliases: ["bengaluru", "bangalore"]
+      hyderabad:
+        label_vi: Hyderabad
+        aliases: ["hyderabad"]
+      pune:
+        label_vi: Pune
+        aliases: ["pune"]
+      ncr_delhi:
+        label_vi: Delhi NCR (Gurugram / Noida)
+        aliases: ["gurugram", "gurgaon", "noida", "delhi", "new delhi", "delhi ncr"]
+      mumbai:
+        label_vi: Mumbai
+        aliases: ["mumbai", "navi mumbai", "thane"]
+      chennai:
+        label_vi: Chennai
+        aliases: ["chennai"]
+      kolkata:
+        label_vi: Kolkata
+        aliases: ["kolkata"]
+      ahmedabad:
+        label_vi: Ahmedabad
+        aliases: ["ahmedabad"]
+      kochi:
+        label_vi: Kochi
+        aliases: ["kochi", "cochin"]
+      coimbatore:
+        label_vi: Coimbatore
+        aliases: ["coimbatore"]
+      jaipur:
+        label_vi: Jaipur
+        aliases: ["jaipur"]
+      indore:
+        label_vi: Indore
+        aliases: ["indore"]
+      trivandrum:
+        label_vi: Thiruvananthapuram
+        aliases: ["trivandrum", "thiruvananthapuram"]
+      chandigarh:
+        label_vi: Chandigarh
+        aliases: ["chandigarh", "mohali"]
+
+  AU:
+    name_en: Australia
+    name_vi: Úc
+    region: oceania
+    primary_languages: [en]
+    is_focus: false
+    country_aliases: ["australia", "úc"]
+    cities:
+      sydney:
+        label_vi: Sydney
+        aliases: ["sydney", "new south wales"]
+      melbourne:
+        label_vi: Melbourne
+        aliases: ["melbourne", "victoria, australia"]
+      brisbane:
+        label_vi: Brisbane
+        aliases: ["brisbane", "queensland"]
+      perth:
+        label_vi: Perth
+        aliases: ["perth", "western australia"]
+      adelaide:
+        label_vi: Adelaide
+        aliases: ["adelaide", "south australia"]
+      canberra:
+        label_vi: Canberra
+        aliases: ["canberra", "australian capital territory"]
+      gold_coast:
+        label_vi: Gold Coast
+        aliases: ["gold coast"]
+
+  US:
+    name_en: United States
+    name_vi: Mỹ
+    region: north_america_europe
+    primary_languages: [en]
+    is_focus: false
+    country_aliases: ["united states", "united states of america", "usa", "u.s.", "u.s.a.", "mỹ", "hoa kỳ"]
+    cities:
+      bay_area:
+        label_vi: San Francisco / Bay Area
+        aliases:
+          - san francisco
+          - bay area
+          - mountain view
+          - palo alto
+          - menlo park
+          - san mateo
+          - san jose
+          - sunnyvale
+          - santa clara
+          - redwood city
+          - oakland
+      new_york:
+        label_vi: New York
+        aliases: ["new york", "new york city", "nyc", "brooklyn", "manhattan"]
+      seattle:
+        label_vi: Seattle
+        aliases: ["seattle", "bellevue", "redmond"]
+      austin:
+        label_vi: Austin
+        aliases: ["austin"]
+      boston:
+        label_vi: Boston
+        aliases: ["boston", "cambridge, ma"]
+      chicago:
+        label_vi: Chicago
+        aliases: ["chicago"]
+      los_angeles:
+        label_vi: Los Angeles
+        aliases: ["los angeles", "santa monica", "irvine", "pasadena"]
+      denver:
+        label_vi: Denver
+        aliases: ["denver", "boulder"]
+      atlanta:
+        label_vi: Atlanta
+        aliases: ["atlanta"]
+      washington_dc:
+        label_vi: Washington, D.C.
+        aliases: ["washington dc", "washington, dc", "washington, d.c.", "arlington, va"]
+      dallas:
+        label_vi: Dallas
+        aliases: ["dallas", "plano", "fort worth"]
+      houston:
+        label_vi: Houston
+        aliases: ["houston"]
+      miami:
+        label_vi: Miami
+        aliases: ["miami"]
+      portland:
+        label_vi: Portland
+        aliases: ["portland"]
+      san_diego:
+        label_vi: San Diego
+        aliases: ["san diego"]
+      pittsburgh:
+        label_vi: Pittsburgh
+        aliases: ["pittsburgh"]
+      salt_lake_city:
+        label_vi: Salt Lake City
+        aliases: ["salt lake city", "lehi"]
+      phoenix:
+        label_vi: Phoenix
+        aliases: ["phoenix", "scottsdale"]
+      raleigh:
+        label_vi: Raleigh / Durham
+        aliases: ["raleigh", "durham", "research triangle"]
+
+  DE:
+    name_en: Germany
+    name_vi: Đức
+    region: north_america_europe
+    primary_languages: [de, en]
+    is_focus: false
+    country_aliases: ["germany", "deutschland", "đức"]
+    cities:
+      berlin:
+        label_vi: Berlin
+        aliases: ["berlin"]
+      munich:
+        label_vi: Munich
+        aliases: ["munich", "münchen", "muenchen"]
+      hamburg:
+        label_vi: Hamburg
+        aliases: ["hamburg"]
+      frankfurt:
+        label_vi: Frankfurt
+        aliases: ["frankfurt", "frankfurt am main"]
+      cologne:
+        label_vi: Cologne
+        aliases: ["cologne", "köln", "koeln"]
+      stuttgart:
+        label_vi: Stuttgart
+        aliases: ["stuttgart"]
+      dusseldorf:
+        label_vi: Düsseldorf
+        aliases: ["düsseldorf", "dusseldorf", "duesseldorf"]
+      leipzig:
+        label_vi: Leipzig
+        aliases: ["leipzig"]
+      dresden:
+        label_vi: Dresden
+        aliases: ["dresden"]
+      karlsruhe:
+        label_vi: Karlsruhe
+        aliases: ["karlsruhe"]
+      nuremberg:
+        label_vi: Nuremberg
+        aliases: ["nuremberg", "nürnberg", "nuernberg"]
+      hannover:
+        label_vi: Hannover
+        aliases: ["hannover", "hanover"]
+      bonn:
+        label_vi: Bonn
+        aliases: ["bonn"]
+      aachen:
+        label_vi: Aachen
+        aliases: ["aachen"]
+
+  GB:
+    name_en: United Kingdom
+    name_vi: Anh
+    region: north_america_europe
+    primary_languages: [en]
+    is_focus: false
+    country_aliases: ["united kingdom", "uk", "great britain", "england", "britain", "anh", "nước anh"]
+    cities:
+      london:
+        label_vi: London
+        aliases: ["london", "greater london"]
+      manchester:
+        label_vi: Manchester
+        aliases: ["manchester"]
+      edinburgh:
+        label_vi: Edinburgh
+        aliases: ["edinburgh"]
+      cambridge:
+        label_vi: Cambridge
+        aliases: ["cambridge", "cambridge, uk"]
+      bristol:
+        label_vi: Bristol
+        aliases: ["bristol"]
+      birmingham:
+        label_vi: Birmingham
+        aliases: ["birmingham"]
+      leeds:
+        label_vi: Leeds
+        aliases: ["leeds"]
+      glasgow:
+        label_vi: Glasgow
+        aliases: ["glasgow"]
+      oxford:
+        label_vi: Oxford
+        aliases: ["oxford"]
+      belfast:
+        label_vi: Belfast
+        aliases: ["belfast"]
+      cardiff:
+        label_vi: Cardiff
+        aliases: ["cardiff"]
+      newcastle:
+        label_vi: Newcastle
+        aliases: ["newcastle", "newcastle upon tyne"]
+      brighton:
+        label_vi: Brighton
+        aliases: ["brighton"]
+      reading:
+        label_vi: Reading
+        aliases: ["reading"]
+
+# Các thành phố/vùng ngoài 10 nước benchmark giúp places.py nhận diện chuẩn quốc gia mà không hardcode trong .py
+extra_known_cities:
+  IE: ["dublin"]
+  NL: ["amsterdam", "utrecht", "rotterdam"]
+  FR: ["paris", "lyon", "nantes"]
+  ES: ["madrid", "barcelona"]
+  PT: ["lisbon", "porto"]
+  PL: ["warsaw", "krakow", "kraków", "wroclaw"]
+  CZ: ["prague"]
+  AT: ["vienna"]
+  CH: ["zurich", "zürich", "geneva"]
+  SE: ["stockholm", "gothenburg", "malmö"]
+  DK: ["copenhagen"]
+  NO: ["oslo"]
+  FI: ["helsinki"]
+  IT: ["milan", "rome"]
+  BE: ["brussels"]
+  RO: ["bucharest"]
+  EE: ["tallinn"]
+  LT: ["vilnius"]
+  RS: ["belgrade"]
+  TR: ["istanbul"]
+  IL: ["tel aviv"]
+  AE: ["dubai", "abu dhabi"]
+  SA: ["riyadh"]
+  TW: ["taipei"]
+  TH: ["bangkok"]
+  ID: ["jakarta", "yogyakarta", "bandung", "tangerang"]
+  MY: ["kuala lumpur", "petaling jaya", "penang"]
+  PH: ["manila", "makati", "taguig", "cebu"]
+  NZ: ["auckland", "wellington"]
+  CA: ["toronto", "vancouver", "montreal", "montréal", "ottawa", "waterloo", "calgary"]
+  MX: ["mexico city", "guadalajara"]
+  BR: ["são paulo", "sao paulo", "rio de janeiro"]
+  AR: ["buenos aires"]
+  CO: ["bogota", "bogotá", "medellin", "medellín"]
+  CL: ["santiago"]
+  ZA: ["cape town", "johannesburg"]
+  KE: ["nairobi"]
+  NG: ["lagos"]
+  EG: ["cairo"]
+
+geo_rules:
+  us_states:
+    - AL
+    - AK
+    - AZ
+    - AR
+    - CA
+    - CO
+    - CT
+    - DE
+    - FL
+    - GA
+    - HI
+    - ID
+    - IL
+    - IN
+    - IA
+    - KS
+    - KY
+    - LA
+    - ME
+    - MD
+    - MA
+    - MI
+    - MN
+    - MS
+    - MO
+    - MT
+    - NE
+    - NV
+    - NH
+    - NJ
+    - NM
+    - NY
+    - NC
+    - ND
+    - OH
+    - OK
+    - OR
+    - PA
+    - RI
+    - SC
+    - SD
+    - TN
+    - TX
+    - UT
+    - VT
+    - VA
+    - WA
+    - WV
+    - WI
+    - WY
+    - DC
+  us_state_names:
+    - california
+    - texas
+    - washington
+    - massachusetts
+    - colorado
+    - illinois
+    - new jersey
+    - virginia
+    - florida
+    - oregon
+    - pennsylvania
+    - north carolina
+    - arizona
+    - utah
+  canada_provinces:
+    - ontario
+    - british columbia
+    - quebec
+    - alberta
+    - manitoba
+    - nova scotia
+  short_country_codes:
+    US: US
+    UK: GB
+    CAN: CA
+  long_country_aliases:
+    "united states of america": US
+    "u.s.": US
+    "u.s.a.": US
+    "viet nam": VN
+  region_terms:
+    - worldwide
+    - global
+    - anywhere
+    - distributed
+    - emea
+    - apac
+    - latam
+    - europe
+    - america
+    - asia
+    - home based

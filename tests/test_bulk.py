@@ -18,8 +18,12 @@ class Reply:
 
 
 def job(board, number, place="Bangkok"):
-    return {"absolute_url": f"https://g/{board}/{number}", "title": "Software Engineer",
-            "company_name": board, "location": {"name": place}}
+    return {
+        "absolute_url": f"https://g/{board}/{number}",
+        "title": "Software Engineer",
+        "company_name": board,
+        "location": {"name": place},
+    }
 
 
 def greenhouse(url):
@@ -50,8 +54,11 @@ def world(monkeypatch, tmp_path):
 
 
 def saved(out):
-    return [json.loads(line) for path in out.glob("allcompanies-*.jsonl")
-            for line in path.read_text().splitlines()]
+    return [
+        json.loads(line)
+        for path in out.glob("allcompanies-*.jsonl")
+        for line in path.read_text().splitlines()
+    ]
 
 
 def run(out, selection=None, limit=0):
@@ -132,8 +139,11 @@ def test_lever_europe_is_tried_when_the_board_is_not_found(world):
 def test_shipped_board_list_holds_only_plain_names():
     grouped = bulk.all_boards()
     assert sum(map(len, grouped.values())) > 5000
-    assert all(name and "/" not in name and not name.startswith(".")
-               for names in grouped.values() for name in names)
+    assert all(
+        name and "/" not in name and not name.startswith(".")
+        for names in grouped.values()
+        for name in names
+    )
 
 
 def test_unicode_line_separators_do_not_lose_rows(tmp_path):
@@ -160,7 +170,8 @@ def test_only_a_full_run_replaces_a_file(monkeypatch, tmp_path, limit, keywords,
     path = tmp_path / "jobtech-SE.jsonl"
     crawl.write_rows(path, old)
     monkeypatch.setitem(
-        crawl.API_SOURCES, "jobtech",
+        crawl.API_SOURCES,
+        "jobtech",
         (lambda s: (["SE"], {}), lambda t, k, n: iter([{"job_url": "c"}])),
     )
     crawl.run_api("jobtech", ["SE"], keywords, limit, tmp_path, [])
@@ -184,8 +195,13 @@ def test_only_a_full_board_run_replaces_a_file(monkeypatch, tmp_path, limit, kep
 
 def test_a_run_with_fewer_fields_is_added_and_a_full_one_fills_them_in(world):
     use, out = world
-    calls = use(lambda url: Reply({"jobs": [dict(job("one", 1), content="&lt;p&gt;text&lt;/p&gt;")]}
-                                  if "/one/" in url else {"jobs": []}))
+    calls = use(
+        lambda url: Reply(
+            {"jobs": [dict(job("one", 1), content="&lt;p&gt;text&lt;/p&gt;")]}
+            if "/one/" in url
+            else {"jobs": []}
+        )
+    )
     run(out)
     bulk.run(None, [], 0, out, crawl.write_rows, [])  # a different choice fetches again
     assert len(calls) == 6 and [r["description"] for r in saved(out)] == ["text"]

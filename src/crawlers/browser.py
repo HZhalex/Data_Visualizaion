@@ -31,9 +31,7 @@ def browser(headless=False):
             args=["--disable-blink-features=AutomationControlled"],
         )
         ctx = b.new_context(user_agent=USER_AGENT)
-        ctx.add_init_script(
-            "Object.defineProperty(navigator, 'webdriver', {get: () => undefined})"
-        )
+        ctx.add_init_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
         try:
             yield ctx
         finally:
@@ -72,9 +70,7 @@ def persistent_context(user_data_dir, headless=False):
             user_agent=USER_AGENT,
             args=["--disable-blink-features=AutomationControlled"],
         )
-        ctx.add_init_script(
-            "Object.defineProperty(navigator, 'webdriver', {get: () => undefined})"
-        )
+        ctx.add_init_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
         try:
             yield ctx
         finally:

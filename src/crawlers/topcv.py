@@ -5,7 +5,7 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 
-from crawlers.base import interactive_scrape
+from crawlers.base import interactive_scrape, make_run_id
 from crawlers.browser import browser
 
 LIST_URL = "https://www.topcv.vn/tim-viec-lam-cong-nghe-thong-tin-cr257"
@@ -15,9 +15,7 @@ def parse_cards(soup: BeautifulSoup) -> list[dict]:
     rows = []
     seen = set()
     for card in soup.select("div.job-item-search-result"):
-        title_a = card.select_one("h3.title a") or card.select_one(
-            "a[href*='/viec-lam/']"
-        )
+        title_a = card.select_one("h3.title a") or card.select_one("a[href*='/viec-lam/']")
         if not title_a:
             continue
         url = title_a["href"]
@@ -64,15 +62,15 @@ def main() -> None:
     parser.add_argument("--start-page", type=int, default=1)
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--headless", action="store_true")
-    parser.add_argument("--out", type=str, default="data/raw/topcv.jsonl")
+    parser.add_argument("--out", type=str, default="data/01_raw/crawl/topcv-VN.jsonl")
+    parser.add_argument("--run-id", type=str, default="")
     args = parser.parse_args()
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
 
-    start_url = (
-        LIST_URL if args.start_page <= 1 else f"{LIST_URL}?page={args.start_page}"
-    )
+    run_id = args.run_id or make_run_id()
+    start_url = LIST_URL if args.start_page <= 1 else f"{LIST_URL}?page={args.start_page}"
     with browser(headless=args.headless) as b:
         page = b.new_page()
         page.goto(start_url, wait_until="domcontentloaded", timeout=60000)
@@ -81,7 +79,7 @@ def main() -> None:
             "Navigate through pages (click next / load more). Scraping continuously — Ctrl+C to finish.",
             flush=True,
         )
-        interactive_scrape(page, parse_cards, out, label="topcv")
+        interactive_scrape(page, parse_cards, out, label="topcv", run_id=run_id)
 
     print(f"done -> {out}")
 

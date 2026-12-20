@@ -1,0 +1,511 @@
+# Sổ đăng ký toàn bộ nguồn dữ liệu Luồng 1 & Luồng 2.
+# Nguyên tắc: Ưu tiên nguồn KHÔNG CẦN API KEY (Tier 1) trước; không trộn mẫu số 2 luồng.
+# Khi nguồn gặp 403/429/CAPTCHA/đổi DOM: cập nhật status thành 'blocked' và ghi vào outputs/audit_logs/source_issues.md.
+
+quality_thresholds:
+  min_full_description_chars: 250
+  min_full_description_chars_cjk: 120
+  min_sample_size_country: 200
+  min_qc_precision_recall: 0.92
+
+track1_longitudinal:
+  github_innovation_graph:
+    name: GitHub Innovation Graph
+    source_layer: macro_survey
+    access_type: open_csv
+    requires_api_key: false
+    priority_tier: 1
+    status: active
+    countries_covered: [VN, SG, CN, JP, KR, IN, AU, US, DE, GB]
+    time_coverage: "2020-Q1..2026"
+    endpoint_or_url: "https://github.com/github/innovationgraph/tree/main/data"
+    files:
+      - developers.csv
+      - git_pushes.csv
+      - repositories.csv
+      - languages.csv
+      - topics.csv
+      - economy_collaborators.csv
+    notes: "Cập nhật theo quý, chỉ công bố nền kinh tế có >= 100 active developers."
+
+  indeed_hiring_lab:
+    name: Indeed Hiring Lab Job Postings Tracker
+    source_layer: macro_survey
+    access_type: open_csv
+    requires_api_key: false
+    priority_tier: 1
+    status: active
+    countries_covered: [US, GB, DE, AU]
+    time_coverage: "2020..2026"
+    endpoint_or_url: "https://github.com/hiring-lab/job_postings_tracker"
+    license: "CC BY 4.0"
+    notes: "Chuỗi thời gian theo ngày/tháng cho nhóm Software Development & tỷ lệ Remote/Hybrid."
+
+  stackoverflow_survey:
+    name: Stack Overflow Developer Survey (2021-2026)
+    source_layer: macro_survey
+    access_type: open_csv
+    requires_api_key: false
+    priority_tier: 1
+    status: active
+    countries_covered: [VN, SG, CN, JP, KR, IN, AU, US, DE, GB]
+    time_coverage: "2021..2026"
+    endpoint_or_url: "https://survey.stackoverflow.co/"
+    license: "ODbL 1.0"
+    notes: "Cần chuẩn hóa Schema Drift qua configs/so_schema_map.yaml; kiểm tra cỡ mẫu LOW_N cho VN/SG/KR/JP."
+
+  jetbrains_dev_ecosystem:
+    name: JetBrains State of Developer Ecosystem (Raw Microdata)
+    source_layer: macro_survey
+    access_type: open_csv
+    requires_api_key: false
+    priority_tier: 1
+    status: active
+    countries_covered: [VN, SG, CN, JP, KR, IN, AU, US, DE, GB]
+    time_coverage: "2021..2025"
+    endpoint_or_url: "https://www.jetbrains.com/lp/devecosystem-2025/"
+    notes: "Bù khuyết cỡ mẫu cực mạnh cho Đông Á (CN, JP, KR) và Châu Âu (DE, GB)."
+
+  layoffs_fyi:
+    name: Layoffs.fyi Global Tech Layoffs
+    source_layer: macro_survey
+    access_type: open_csv
+    requires_api_key: false
+    priority_tier: 1
+    status: active
+    countries_covered: [US, IN, DE, GB, SG, AU, CN, JP, KR, VN]
+    time_coverage: "2021..2026"
+    endpoint_or_url: "https://layoffs.fyi/"
+    notes: "Nạp từ bản mirror CSV sạch (Kaggle/GitHub), bắt buộc ghi rõ ngày snapshot & khử trùng sự kiện."
+
+  eurostat_ict:
+    name: Eurostat ICT Specialists & Recruiting
+    source_layer: macro_survey
+    access_type: keyless_api
+    requires_api_key: false
+    priority_tier: 1
+    status: active
+    countries_covered: [DE]
+    time_coverage: "2021..2025"
+    endpoint_or_url: "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/"
+    datasets:
+      - isoc_sks_itspt
+      - isoc_ske_itrcrs
+      - isoc_ske_itspe
+    notes: "Dữ liệu chính thống EU/Đức (không có GB hậu Brexit); isoc_ske_itrcrs đo nhu cầu và khó khăn tuyển ICT."
+
+  us_bls_tech:
+    name: U.S. Bureau of Labor Statistics (QCEW / CES)
+    source_layer: macro_survey
+    access_type: open_csv
+    requires_api_key: false
+    priority_tier: 2
+    status: active
+    countries_covered: [US]
+    time_coverage: "2021..2026"
+    endpoint_or_url: "https://www.bls.gov/cew/additional-resources/open-data/home.htm"
+    notes: "Đối chứng việc làm ngành NAICS 5132 (Software Publishers) và 5415 (Computer Systems Design)."
+
+  world_bank_ict:
+    name: World Bank Open Data API (Macro Denominators)
+    source_layer: macro_survey
+    access_type: keyless_api
+    requires_api_key: false
+    priority_tier: 2
+    status: active
+    countries_covered: [VN, SG, CN, JP, KR, IN, AU, US, DE, GB]
+    time_coverage: "2021..2025"
+    endpoint_or_url: "https://api.worldbank.org/v2/"
+    notes: "Cung cấp dân số trong độ tuổi lao động / xuất khẩu dịch vụ ICT để chuẩn hóa so sánh quy mô."
+
+  vn_history_curated:
+    name: Vietnam IT Market Curated Historical Indicators (2021-2026)
+    source_layer: historical_jobs
+    access_type: manual_curated
+    requires_api_key: false
+    priority_tier: 1
+    status: active
+    countries_covered: [VN]
+    time_coverage: "2021..2026"
+    endpoint_or_url: "data/01_raw/external/vn_history/"
+    notes: "Chỉ lưu bảng tổng hợp số liệu công khai có trích dẫn rõ nguồn (Sách Trắng CNTT, TopDev, ITviec); không phát tán PDF gốc."
+
+track2_job_postings:
+  # --- Nhóm A: Public ATS JSON (Keyless, Full JD, Chất lượng cao nhất) ---
+  greenhouse:
+    name: Greenhouse Public Boards
+    source_layer: crawl_live
+    access_type: keyless_ats
+    requires_api_key: false
+    priority_tier: 1
+    status: active
+    countries_covered: [US, GB, DE, AU, SG, IN, JP, KR, CN, VN]
+    is_remote_only_source: false
+    default_has_full_description: true
+    sector_tag: private_market
+    endpoint_or_url: "https://boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true"
+    notes: "Đã có trong boards.txt (11.449 boards chung với Lever/Ashby)."
+
+  lever:
+    name: Lever Public Boards (US & EU)
+    source_layer: crawl_live
+    access_type: keyless_ats
+    requires_api_key: false
+    priority_tier: 1
+    status: active
+    countries_covered: [US, GB, DE, AU, SG, IN, JP, KR, CN, VN]
+    is_remote_only_source: false
+    default_has_full_description: true
+    sector_tag: private_market
+    endpoint_or_url: "https://api.lever.co/v0/postings/{board}?mode=json"
+    notes: "Hỗ trợ fallback api.eu.lever.co."
+
+  ashby:
+    name: Ashby Public Boards
+    source_layer: crawl_live
+    access_type: keyless_ats
+    requires_api_key: false
+    priority_tier: 1
+    status: active
+    countries_covered: [US, GB, DE, AU, SG, IN, JP, KR, CN, VN]
+    is_remote_only_source: false
+    default_has_full_description: true
+    sector_tag: private_market
+    endpoint_or_url: "https://api.ashbyhq.com/posting-api/job-board/{board}"
+    notes: "Trả JSON sạch có workplaceType, addressCountry, full description."
+
+  smartrecruiters:
+    name: SmartRecruiters Public Posting API
+    source_layer: crawl_live
+    access_type: keyless_ats
+    requires_api_key: false
+    priority_tier: 1
+    status: active
+    countries_covered: [DE, GB, US, SG, IN, AU, VN, JP, KR, CN]
+    is_remote_only_source: false
+    default_has_full_description: true
+    sector_tag: private_market
+    endpoint_or_url: "https://api.smartrecruiters.com/v1/companies/{slug}/postings"
+    notes: "Rất mạnh ở tập đoàn công nghệ châu Âu, ĐNÁ và đa quốc gia."
+
+  workable:
+    name: Workable Public Widget API
+    source_layer: crawl_live
+    access_type: keyless_ats
+    requires_api_key: false
+    priority_tier: 1
+    status: active
+    countries_covered: [GB, DE, US, SG, AU, VN, IN]
+    is_remote_only_source: false
+    default_has_full_description: true
+    sector_tag: private_market
+    endpoint_or_url: "https://apply.workable.com/api/v1/widget/accounts/{slug}?details=true"
+    notes: "Không cần key, có sẵn remote/hybrid/onsite."
+
+  recruitee:
+    name: Recruitee Public Careers API
+    source_layer: crawl_live
+    access_type: keyless_ats
+    requires_api_key: false
+    priority_tier: 2
+    status: active
+    countries_covered: [DE, GB, SG, US, AU]
+    is_remote_only_source: false
+    default_has_full_description: true
+    sector_tag: private_market
+    endpoint_or_url: "https://{slug}.recruitee.com/api/offers/"
+    notes: "Mạnh tại doanh nghiệp công nghệ Châu Âu & SG."
+
+  # --- Nhóm B: Việt Nam (Trọng tâm) ---
+  vietnamworks:
+    name: VietnamWorks IT API
+    source_layer: crawl_live
+    access_type: keyless_api
+    requires_api_key: false
+    priority_tier: 1
+    status: active
+    countries_covered: [VN]
+    is_remote_only_source: false
+    default_has_full_description: true
+    sector_tag: private_market
+    endpoint_or_url: "https://ms.vietnamworks.com/job-search/v1.0/search"
+    notes: "ĐÃ có full jobDescription + jobRequirement + skills + level; sửa bug onlineOnText ở Phase 2."
+
+  itviec:
+    name: ITviec
+    source_layer: crawl_live
+    access_type: browser_playwright
+    requires_api_key: false
+    priority_tier: 1
+    status: active
+    countries_covered: [VN]
+    is_remote_only_source: false
+    default_has_full_description: false
+    sector_tag: private_market
+    endpoint_or_url: "https://itviec.com/it-jobs"
+    notes: "Listing có skills/work_model/role_type; bổ sung fetch_details có resume + xử lý linh hoạt nếu Cloudflare chặn."
+
+  topdev:
+    name: TopDev (Saramin Vietnam)
+    source_layer: crawl_live
+    access_type: browser_playwright
+    requires_api_key: false
+    priority_tier: 1
+    status: active
+    countries_covered: [VN]
+    is_remote_only_source: false
+    default_has_full_description: false
+    sector_tag: private_market
+    endpoint_or_url: "https://topdev.vn/jobs/search"
+    notes: "Cần xác minh DOM mới (sau tích hợp Saramin cuối 2026) và lọc mạnh non-IT ở Bước 04."
+
+  topcv:
+    name: TopCV IT
+    source_layer: crawl_live
+    access_type: browser_playwright
+    requires_api_key: false
+    priority_tier: 1
+    status: active
+    countries_covered: [VN]
+    is_remote_only_source: false
+    default_has_full_description: false
+    sector_tag: private_market
+    endpoint_or_url: "https://www.topcv.vn/tim-viec-lam-cong-nghe-thong-tin-cr257"
+    notes: "Hỗ trợ lấy listing tương tác + fetch_details có resume."
+
+  glints:
+    name: Glints (VN & SG)
+    source_layer: crawl_live
+    access_type: keyless_api
+    requires_api_key: false
+    priority_tier: 1
+    status: active
+    countries_covered: [VN, SG]
+    is_remote_only_source: false
+    default_has_full_description: true
+    sector_tag: private_market
+    endpoint_or_url: "https://glints.com/api/v2-alc/graphql"
+    notes: "Rất tốt cho cả VN và SG; kiểm tra thực tế endpoint ở Phase 2."
+
+  # --- Nhóm C: API Công Khai Theo Quốc Gia (Keyless ưu tiên) ---
+  de_arbeitsagentur:
+    name: Bundesagentur für Arbeit Jobsuche API
+    source_layer: crawl_live
+    access_type: keyless_api
+    requires_api_key: false
+    priority_tier: 1
+    status: active
+    countries_covered: [DE]
+    is_remote_only_source: false
+    default_has_full_description: true
+    sector_tag: private_market
+    endpoint_or_url: "https://rest.arbeitsagentur.de/jobboerse/jobsuche-service/pc/v6/jobs"
+    notes: "Header công khai X-API-Key: jobboerse-jobsuche; lọc berufsfeld=Informatik; chi tiết qua pc/v4/jobdetails/{base64(refnr)}."
+
+  arbeitnow:
+    name: Arbeitnow API
+    source_layer: crawl_live
+    access_type: keyless_api
+    requires_api_key: false
+    priority_tier: 1
+    status: active
+    countries_covered: [DE, GB]
+    is_remote_only_source: false
+    default_has_full_description: true
+    sector_tag: private_market
+    endpoint_or_url: "https://www.arbeitnow.com/api/job-board-api"
+    notes: "Không cần key, full description."
+
+  sg_mcf:
+    name: MyCareersFuture Singapore
+    source_layer: crawl_live
+    access_type: keyless_api
+    requires_api_key: false
+    priority_tier: 1
+    status: active
+    countries_covered: [SG]
+    is_remote_only_source: false
+    default_has_full_description: true
+    sector_tag: private_market
+    endpoint_or_url: "https://api.mycareersfuture.gov.sg/v2/jobs"
+    notes: "Cổng việc làm quốc gia Singapore, lọc nhóm Information Technology; rate-limit lịch sự."
+
+  us_themuse:
+    name: The Muse Public Jobs API
+    source_layer: crawl_live
+    access_type: keyless_api
+    requires_api_key: false
+    priority_tier: 1
+    status: blocked
+    countries_covered: [US, GB, DE, AU, SG, IN]
+    is_remote_only_source: false
+    default_has_full_description: true
+    sector_tag: private_market
+    endpoint_or_url: "https://www.themuse.com/api/public/jobs"
+    notes: "Live probe 2026-12-18 trả HTTP 404 (endpoint ngừng hoạt động/đổi); đánh dấu blocked và ghi vào source_issues.md."
+
+  jp_boards:
+    name: JapanDev & TokyoDev (JSON-LD)
+    source_layer: crawl_live
+    access_type: keyless_api
+    requires_api_key: false
+    priority_tier: 1
+    status: active
+    countries_covered: [JP]
+    is_remote_only_source: false
+    default_has_full_description: true
+    sector_tag: english_expats_tech
+    endpoint_or_url: "https://japan-dev.com/jobs ; https://www.tokyodev.com/jobs"
+    bias_notes: "Thiên lệch nhóm kỹ sư nói tiếng Anh / quốc tế tại Nhật; bắt buộc ghi chú khi lên biểu đồ."
+
+  kr_boards:
+    name: Jumpit / Wanted Korea
+    source_layer: crawl_live
+    access_type: keyless_api
+    requires_api_key: false
+    priority_tier: 2
+    status: active
+    countries_covered: [KR]
+    is_remote_only_source: false
+    default_has_full_description: true
+    sector_tag: private_market
+    endpoint_or_url: "https://jumpit-api.saramin.co.kr/api/positions"
+    notes: "Kiểm tra thực tế khả năng truy cập ở Phase 2; nếu bị 403/chặn đánh dấu blocked và bổ sung bằng ATS Hàn Quốc."
+
+  cn_boards:
+    name: V2EX Jobs & Eleduck China
+    source_layer: crawl_live
+    access_type: keyless_api
+    requires_api_key: false
+    priority_tier: 2
+    status: active
+    countries_covered: [CN]
+    is_remote_only_source: false
+    default_has_full_description: true
+    sector_tag: niche_community
+    endpoint_or_url: "https://www.v2ex.com/api/topics/show.json?node_name=jobs"
+    bias_notes: "Cộng đồng ngách thiên về remote/indie; luôn kết hợp với ATS có văn phòng tại CN và Luồng 1."
+
+  linkedin:
+    name: LinkedIn Jobs (Manual Browser)
+    source_layer: crawl_live
+    access_type: browser_playwright
+    requires_api_key: false
+    priority_tier: 2
+    status: active
+    countries_covered: [VN, SG, CN, JP, KR, IN, AU, US, DE, GB]
+    is_remote_only_source: false
+    default_has_full_description: false
+    sector_tag: private_market
+    endpoint_or_url: "https://www.linkedin.com/jobs/search/"
+    notes: "Cần người đăng nhập tay và cuộn thủ công; dùng bổ trợ cho các nước thiếu mẫu."
+
+  # --- Nhóm D: Nguồn Remote-Only (Bắt buộc loại khỏi mart tỷ lệ Remote/Onsite) ---
+  jobicy:
+    name: Jobicy Remote API
+    source_layer: crawl_live
+    access_type: keyless_api
+    requires_api_key: false
+    priority_tier: 2
+    status: active
+    countries_covered: [US, GB, DE, AU, SG, IN, JP, KR, VN]
+    is_remote_only_source: true
+    default_has_full_description: true
+    sector_tag: remote_only
+    endpoint_or_url: "https://jobicy.com/api/jobs"
+
+  himalayas:
+    name: Himalayas Remote API
+    source_layer: crawl_live
+    access_type: keyless_api
+    requires_api_key: false
+    priority_tier: 2
+    status: active
+    countries_covered: [US, GB, DE, AU, SG, IN, JP, KR, CN, VN]
+    is_remote_only_source: true
+    default_has_full_description: true
+    sector_tag: remote_only
+    endpoint_or_url: "https://himalayas.app/jobs/api/search"
+
+  remoteok:
+    name: Remote OK API
+    source_layer: crawl_live
+    access_type: keyless_api
+    requires_api_key: false
+    priority_tier: 2
+    status: active
+    countries_covered: [US, GB, DE, AU, SG, IN, VN]
+    is_remote_only_source: true
+    default_has_full_description: true
+    sector_tag: remote_only
+    endpoint_or_url: "https://remoteok.com/api"
+
+  remotive:
+    name: Remotive API
+    source_layer: crawl_live
+    access_type: keyless_api
+    requires_api_key: false
+    priority_tier: 3
+    status: active
+    countries_covered: [US, GB, DE, AU]
+    is_remote_only_source: true
+    default_has_full_description: true
+    sector_tag: remote_only
+    endpoint_or_url: "https://remotive.com/api/remote-jobs"
+
+  # --- Nhóm E: Nguồn Có Key Miễn Phí (Tùy chọn bổ trợ sau khi đã đủ nguồn keyless) ---
+  adzuna:
+    name: Adzuna Official API
+    source_layer: crawl_live
+    access_type: keyed_api
+    requires_api_key: true
+    priority_tier: 3
+    status: optional_keyed
+    countries_covered: [US, GB, DE, AU, SG, IN]
+    is_remote_only_source: false
+    default_has_full_description: false
+    sector_tag: private_market
+    endpoint_or_url: "https://api.adzuna.com/v1/api/jobs/{country}/search/{page}"
+    notes: "Mô tả bị cắt ngắn (description_truncated=True); chỉ dùng cho role/seniority/location, không dùng cho co-occurrence kỹ năng."
+
+  gb_reed:
+    name: Reed.co.uk Official REST API
+    source_layer: crawl_live
+    access_type: keyed_api
+    requires_api_key: true
+    priority_tier: 3
+    status: optional_keyed
+    countries_covered: [GB]
+    is_remote_only_source: false
+    default_has_full_description: true
+    sector_tag: private_market
+    endpoint_or_url: "https://www.reed.co.uk/api/1.0/jobs"
+    notes: "API chính thức miễn phí của Anh, có full description qua /jobs/{jobId}."
+
+  jooble:
+    name: Jooble Official API
+    source_layer: crawl_live
+    access_type: keyed_api
+    requires_api_key: true
+    priority_tier: 3
+    status: optional_keyed
+    countries_covered: [VN, SG, JP, KR, IN, AU, DE, GB, US]
+    is_remote_only_source: false
+    default_has_full_description: false
+    sector_tag: private_market
+    endpoint_or_url: "https://{sub}jooble.org/api/{key}"
+    notes: "Chỉ trả snippet (description_truncated=True)."
+
+  us_usajobs:
+    name: USAJOBS Federal API
+    source_layer: crawl_live
+    access_type: keyed_api
+    requires_api_key: true
+    priority_tier: 3
+    status: optional_keyed
+    countries_covered: [US]
+    is_remote_only_source: false
+    default_has_full_description: true
+    sector_tag: public_sector
+    endpoint_or_url: "https://data.usajobs.gov/api/search"
+    bias_notes: "Chỉ gồm việc làm chính phủ Liên bang Mỹ (JobCategoryCode=2210); bắt buộc tách nhãn sector_tag=public_sector."

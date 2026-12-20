@@ -10,7 +10,7 @@ from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
-from crawlers.base import write_jsonl
+from crawlers.base import make_run_id, utc_now_iso, write_jsonl
 from crawlers.browser import browser
 
 BASE = "https://itviec.com"
@@ -58,8 +58,7 @@ def parse_card(card: BeautifulSoup) -> dict | None:
         work_model = wm_div.get_text(strip=True)
 
     skills = [
-        a.get_text(strip=True)
-        for a in card.select("a[data-responsive-tag-list-target='tag']")
+        a.get_text(strip=True) for a in card.select("a[data-responsive-tag-list-target='tag']")
     ]
 
     return {
@@ -93,7 +92,8 @@ def main() -> None:
     parser.add_argument("--pages", type=int, default=34)
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--headless", action="store_true")
-    parser.add_argument("--out", type=str, default="data/raw/itviec.jsonl")
+    parser.add_argument("--out", type=str, default="data/01_raw/crawl/itviec-VN.jsonl")
+    parser.add_argument("--run-id", type=str, default="")
     args = parser.parse_args()
 
     out = Path(args.out)
@@ -101,6 +101,7 @@ def main() -> None:
     if out.exists():
         out.unlink()
 
+    run_id = args.run_id or make_run_id()
     total = 0
     with browser(headless=args.headless) as b:
         page = b.new_page()
@@ -110,7 +111,7 @@ def main() -> None:
                 break
             if args.limit and total + len(rows) > args.limit:
                 rows = rows[: args.limit - total]
-            write_jsonl(out, rows)
+            write_jsonl(out, rows, run_id=run_id, scraped_at=utc_now_iso())
             total += len(rows)
             print(f"page {page_num}: {len(rows)} jobs (total {total})", flush=True)
             if args.limit and total >= args.limit:

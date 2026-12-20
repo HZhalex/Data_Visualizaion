@@ -1,0 +1,194 @@
+# Từ điển chuẩn hóa Cấp bậc (seniority) & Hình thức làm việc (work_mode) cho 6 ngôn ngữ.
+# Đọc bởi src/processing/taxonomy.py (Bước 05).
+
+seniority:
+  default: unspecified
+  # Đánh giá từ cấp cao / đặc thù trước để tránh trùng khớp sai
+  evaluation_order:
+    - intern
+    - fresher
+    - lead_manager
+    - senior
+    - junior
+    - mid
+
+  levels:
+    intern:
+      patterns:
+        - "\\bintern\\b"
+        - "internship"
+        - "co-op"
+        - "thực tập"
+        - "thực tập sinh"
+        - "实习"
+        - "实习生"
+        - "インターン"
+        - "인턴"
+        - "praktikant"
+        - "werkstudent"
+
+    fresher:
+      patterns:
+        - "fresher"
+        - "new grad"
+        - "new graduate"
+        - "graduate engineer"
+        - "entry[- ]?level"
+        - "mới tốt nghiệp"
+        - "mới ra trường"
+        - "không yêu cầu kinh nghiệm"
+        - "应届"
+        - "应届生"
+        - "校招"
+        - "新卒"
+        - "未経験"
+        - "신입"
+        - "berufseinsteiger"
+        - "absolvent"
+
+    lead_manager:
+      patterns:
+        - "tech lead"
+        - "team lead"
+        - "engineering manager"
+        - "head of"
+        - "director"
+        - "\\bvp\\b"
+        - "vice president"
+        - "\\bcto\\b"
+        - "\\bcio\\b"
+        - "principal"
+        - "staff engineer"
+        - "distinguished"
+        - "architect"
+        - "trưởng nhóm"
+        - "trưởng phòng"
+        - "quản lý kỹ thuật"
+        - "技术总监"
+        - "技术负责人"
+        - "架构师"
+        - "テックリード"
+        - "マネージャー"
+        - "팀장"
+        - "테크리드"
+        - "팀 리더"
+        - "teamleiter"
+        - "abteilungsleiter"
+        - "lead engineer"
+        - "lead developer"
+
+    senior:
+      patterns:
+        - "senior"
+        - "\\bsr\\.?"
+        - "expert"
+        - "cao cấp"
+        - "高级"
+        - "资深"
+        - "シニア"
+        - "上級"
+        - "시니어"
+        - "선임"
+        - "책임"
+
+    junior:
+      patterns:
+        - "junior"
+        - "\\bjr\\.?"
+        - "associate"
+        - "sơ cấp"
+        - "初级"
+        - "ジュニア"
+        - "주니어"
+
+    mid:
+      patterns:
+        - "mid[- ]?level"
+        - "middle"
+        - "intermediate"
+        - "regular"
+        - "medior"
+        - "trung cấp"
+        - "中级"
+        - "ミドル"
+        - "미들"
+        - "경력"
+
+  # Quy tắc suy luận bổ sung từ số năm kinh nghiệm khi tiêu đề không nêu cấp bậc
+  years_experience_fallback:
+    - min_years: 0
+      max_years: 0.9
+      level: fresher
+    - min_years: 1
+      max_years: 2.5
+      level: junior
+    - min_years: 2.6
+      max_years: 4.9
+      level: mid
+    - min_years: 5
+      max_years: 7.9
+      level: senior
+    - min_years: 8
+      max_years: 99
+      level: lead_manager
+
+work_mode:
+  default: unspecified
+  # Ưu tiên hybrid trước: tin ghi "2 days onsite, 3 days remote" là hybrid chứ không phải remote
+  evaluation_order:
+    - hybrid
+    - remote
+    - onsite
+
+  modes:
+    hybrid:
+      patterns:
+        - "hybrid"
+        - "flexible working"
+        - "partially remote"
+        - "linh hoạt"
+        - "kết hợp"
+        - "văn phòng.*từ xa"
+        - "混合办公"
+        - "ハイブリッド"
+        - "一部リモート"
+        - "하이브리드"
+        - "부분 재택"
+        - "hybrides arbeiten"
+        - "teilweise homeoffice"
+
+    remote:
+      patterns:
+        - "fully remote"
+        - "100% remote"
+        - "work from home"
+        - "\\bwfh\\b"
+        - "remote"
+        - "từ xa"
+        - "làm việc tại nhà"
+        - "远程"
+        - "居家办公"
+        - "リモート"
+        - "フルリモート"
+        - "在宅勤務"
+        - "재택근무"
+        - "원격근무"
+        - "homeoffice"
+        - "home office"
+        - "mobiles arbeiten"
+
+    onsite:
+      patterns:
+        - "on[- ]?site"
+        - "in[- ]?office"
+        - "in[- ]?person"
+        - "tại văn phòng"
+        - "toàn thời gian tại công ty"
+        - "现场办公"
+        - "坐班"
+        - "出社"
+        - "常駐"
+        - "출근"
+        - "상주"
+        - "vor ort"
+        - "präsenz"

@@ -6,13 +6,26 @@ choice never erases what an earlier crawl already saved for the same ad.
 
 # Always kept: the dashboard, the merging and step-02 depend on them.
 # "expires" is needed to drop ads a source says must be removed.
-CORE = ("site", "job_url", "title", "company", "country", "expires")
+CORE = (
+    "site",
+    "job_url",
+    "title",
+    "company",
+    "country",
+    "expires",
+    "run_id",
+    "scraped_at",
+    "sector_tag",
+)
 
 # (name, label, note). The percentages were measured on 43,000 ads, 2026-12-08.
 OPTIONAL = (
     ("location", "Địa điểm", "có ở 95% tin"),
-    ("description", "Mô tả công việc",
-     "92% tin; chiếm khoảng 97% dung lượng; bước phân tích kỹ năng cần nó"),
+    (
+        "description",
+        "Mô tả công việc",
+        "92% tin; chiếm khoảng 97% dung lượng; bước phân tích kỹ năng cần nó",
+    ),
     ("date_posted", "Ngày đăng", "92% tin"),
     ("work_model", "Remote / Hybrid", "36% tin; thống kê remote trên trang dựa vào đây"),
     ("employment_type", "Loại hợp đồng", "41% tin"),
@@ -28,7 +41,7 @@ NAMES = tuple(name for name, _, _ in OPTIONAL)
 
 
 def parse(text: str) -> list | None:
-    """"" or "all" -> None; "none" -> only the core fields; else a checked list."""
+    """ "" or "all" -> None; "none" -> only the core fields; else a checked list."""
     text = text.strip()
     if text in ("", "all"):
         return None

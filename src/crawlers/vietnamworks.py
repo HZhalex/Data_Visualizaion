@@ -12,7 +12,7 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
 
-from crawlers.base import write_jsonl
+from crawlers.base import make_run_id, utc_now_iso, write_jsonl
 
 ENDPOINT = "https://ms.vietnamworks.com/job-search/v1.0/search"
 USER_AGENT = (
@@ -23,9 +23,7 @@ USER_AGENT = (
 BODY = {
     "userId": 0,
     "query": "",
-    "filter": [
-        {"field": "jobFunction", "value": '[{"parentId":5,"childrenIds":[-1]}]'}
-    ],
+    "filter": [{"field": "jobFunction", "value": '[{"parentId":5,"childrenIds":[-1]}]'}],
     "ranges": [],
     "order": [],
     "hitsPerPage": 50,
@@ -128,7 +126,7 @@ def parse_job(j: dict) -> dict:
         "location": location,
         "salary": salary,
         "experience_level": j.get("jobLevel"),
-        "posted_at": j.get("approvedOnText"),
+        "posted_at": j.get("onlineOnText") or j.get("approvedOn"),
         "skills": skills,
         "description": description,
         "date_posted": j.get("createdOn"),
@@ -151,7 +149,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Crawl VietnamWorks IT jobs via API")
     parser.add_argument("--pages", type=int, default=16)
     parser.add_argument("--limit", type=int, default=0)
-    parser.add_argument("--out", type=str, default="data/raw/vietnamworks.jsonl")
+    parser.add_argument("--out", type=str, default="data/01_raw/crawl/vietnamworks-VN.jsonl")
+    parser.add_argument("--run-id", type=str, default="")
     args = parser.parse_args()
 
     out = Path(args.out)
@@ -159,6 +158,7 @@ def main() -> None:
     if out.exists():
         out.unlink()
 
+    run_id = args.run_id or make_run_id()
     seen = set()
     total = 0
     with sync_playwright() as p:
@@ -172,7 +172,7 @@ def main() -> None:
                 seen.add(r["job_url"])
             if args.limit and total + len(rows) > args.limit:
                 rows = rows[: args.limit - total]
-            write_jsonl(out, rows)
+            write_jsonl(out, rows, run_id=run_id, scraped_at=utc_now_iso())
             total += len(rows)
             print(f"page {page_num + 1}: {len(rows)} jobs (total {total})", flush=True)
             if args.limit and total >= args.limit:

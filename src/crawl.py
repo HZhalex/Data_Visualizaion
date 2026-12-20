@@ -20,34 +20,61 @@ from contextlib import suppress
 from datetime import date, datetime
 from pathlib import Path
 
-from crawlers import bulk, countries, fields, paths, storage
-from crawlers.base import read_jsonl
+from crawlers import bulk, countries, fields, paths
+from crawlers.base import (
+    make_run_id,
+    read_jsonl,
+    stamp_record,
+    utc_now_iso,
+    write_run_meta,
+)
 from crawlers.sources import API_SOURCES, KEYED, REMOTE_ONLY, SourceStop
 
 VN_BOARDS = ("itviec", "topdev", "vietnamworks", "topcv")
 INTERACTIVE = ("topcv", "linkedin")  # need a human at the browser
 # Not run unless named: the interactive ones, and remotive (few jobs, tight call limit).
-OPT_IN = ("allcompanies", *INTERACTIVE, "remotive")  # allcompanies: takes hours
+OPT_IN = (
+    "allcompanies",
+    *INTERACTIVE,
+    "remotive",
+    "us_themuse",
+)  # allcompanies: takes hours; us_themuse: 404 blocked
 ALL_SOURCES = (
-    "allcompanies", *(s for s in API_SOURCES if s not in KEYED), *VN_BOARDS, "linkedin", *KEYED,
+    "allcompanies",
+    *(s for s in API_SOURCES if s not in KEYED),
+    *VN_BOARDS,
+    "linkedin",
+    *KEYED,
 )
 DEFAULT_SOURCES = tuple(s for s in ALL_SOURCES if s not in OPT_IN)
 
 DESCRIBE = {
     "allcompanies": "trang tuyển dụng của hơn 11.000 công ty: nhiều tin nhất, chạy vài giờ; "
     "đặt giới hạn 0 để lấy hết",
+    "de_arbeitsagentur": "Đức (Bundesagentur für Arbeit API công khai, không cần key cá nhân)",
+    "sg_mcf": "Singapore (MyCareersFuture.gov.sg API công khai, không cần key)",
+    "glints": "Việt Nam & Singapore (Glints GraphQL công khai, không cần key)",
+    "us_themuse": "Mỹ & đa quốc gia (The Muse public API, có sẵn levels & full JD)",
+    "jp_boards": "Nhật Bản (JapanDev / TokyoDev JSON-LD; thiên lệch kỹ sư tiếng Anh)",
+    "kr_boards": "Hàn Quốc (Jumpit / Wanted developer API)",
+    "cn_boards": "Trung Quốc (V2EX Jobs / Eleduck; cộng đồng ngách)",
+    "smartrecruiters": "ATS công khai SmartRecruiters (không cần key, full JD)",
+    "workable": "ATS công khai Workable (không cần key, full JD)",
+    "recruitee": "ATS công khai Recruitee (không cần key, full JD)",
     "jobtech": "Thụy Điển (dữ liệu việc làm công, CC0); không cần key; khoảng 2.500 tin IT",
     "himalayas": "CHỈ tin remote, theo nước; không cần key; khoảng 120-150 tin/nước",
     "remoteok": "CHỈ tin remote, vài chục tin IT mới nhất, đa số không ghi nước; không cần key",
     "companies": "tin tại chỗ từ trang tuyển dụng của hơn 80 công ty công nghệ; không cần key; vài phút",
     "adzuna": "19 nước; cần key miễn phí; mô tả bị cắt ngắn",
+    "gb_reed": "Anh (Reed.co.uk Official REST API); cần REED_API_KEY miễn phí; full JD",
     "jooble": "mỗi nước một key miễn phí (100 request/ngày); mô tả bị cắt ngắn",
+    "us_usajobs": "Mỹ khu vực công (USAJOBS series 2210); cần key miễn phí; tách sector_tag=public_sector",
     "arbeitnow": "Đức, Anh, Hà Lan, Pháp, Thụy Sĩ; không cần key",
     "jobicy": "CHỈ tin remote, khoảng 50 nước; không cần key",
     "remotive": "CHỈ tin remote; không cần key; rất ít tin",
     "itviec": "Việt Nam (mở Chrome)",
     "topdev": "Việt Nam (mở Chrome); trang này trộn mọi ngành, phần lớn tin không phải IT",
-    "vietnamworks": "Việt Nam (API của trang)",
+    "vietnamworks": "Việt Nam (API của trang, đã có sẵn full description)",
     "topcv": "Việt Nam; tự bấm qua trang, Ctrl+C để xong",
     "linkedin": "mọi nước; đăng nhập tay, tự cuộn, Ctrl+C để sang nước kế",
 }
@@ -118,10 +145,22 @@ def begin(report: list, name: str, code: str | None) -> None:
         report.begin(name, code)
 
 
-def write_rows(path: Path, rows: list) -> None:
+def write_rows(
+    path: Path,
+    rows: list,
+    *,
+    run_id: str | None = None,
+    scraped_at: str | None = None,
+) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     today = date.today().isoformat()  # some sources require dropping expired ads
-    rows = [r for r in rows if not r.get("expires") or r["expires"] >= today]
+    active_run_id = run_id or make_run_id()
+    active_scraped = scraped_at or utc_now_iso()
+    rows = [
+        stamp_record(r, run_id=active_run_id, scraped_at=active_scraped)
+        for r in rows
+        if not r.get("expires") or r["expires"] >= today
+    ]
     part = path.with_name(path.name + ".part")
     with part.open("w", encoding="utf-8") as fh:
         for row in rows:
@@ -129,7 +168,17 @@ def write_rows(path: Path, rows: list) -> None:
     part.replace(path)
 
 
-def run_api(name, selection, keywords, limit, out_dir, report, chosen=None) -> None:
+def run_api(
+    name,
+    selection,
+    keywords,
+    limit,
+    out_dir,
+    report,
+    chosen=None,
+    *,
+    run_id: str | None = None,
+) -> None:
     targets_fn, fetch_fn = API_SOURCES[name]
     try:
         targets, skipped = targets_fn(selection)
@@ -167,7 +216,7 @@ def run_api(name, selection, keywords, limit, out_dir, report, chosen=None) -> N
             if status != "ok" or limit or keywords or chosen is not None:
                 old = {r["job_url"]: r for r in read_jsonl(path)}
                 saved = list(fields.combine(old, rows, chosen).values())
-            write_rows(path, saved)
+            write_rows(path, saved, run_id=run_id)
         report.append((name, target, len(rows), status))
         if interrupted:
             raise KeyboardInterrupt
@@ -175,10 +224,11 @@ def run_api(name, selection, keywords, limit, out_dir, report, chosen=None) -> N
             break
 
 
-def run_all_companies(selection, args, out_dir, report) -> None:
+def run_all_companies(selection, args, out_dir, report, *, run_id: str | None = None) -> None:
     begin(report, "allcompanies", None)
+    writer = lambda p, r: write_rows(p, r, run_id=run_id)  # noqa: E731
     counts, status, stopped = bulk.run(
-        selection, args.keywords, args.limit, out_dir, write_rows, args.fields
+        selection, args.keywords, args.limit, out_dir, writer, args.fields
     )
     if selection is None:  # one line, not one per country found
         counts = {None: sum(counts.values())}
@@ -242,10 +292,21 @@ def trim_new(path: Path, before: set, chosen) -> None:
     write_rows(path, [r if r["job_url"] in before else fields.pick(r, chosen) for r in rows])
 
 
-def run_board(name, args, out_dir, report) -> None:
+def run_board(
+    name,
+    args,
+    out_dir,
+    report,
+    *,
+    run_id: str | None = None,
+    use_country_suffix: bool = False,
+) -> None:
     begin(report, name, "VN")
-    path = out_dir / f"{name}.jsonl"
+    filename = f"{name}-VN.jsonl" if use_country_suffix else f"{name}.jsonl"
+    path = out_dir / filename
     cmd = [f"crawlers.{name}"]
+    if run_id:
+        cmd += ["--run-id", run_id]
     if args.headless and name != "vietnamworks":  # it has no such flag
         cmd.append("--headless")
     if name == "topcv":
@@ -271,11 +332,12 @@ def run_board(name, args, out_dir, report) -> None:
     report.append((name, "VN", count, status))
 
 
-def run_linkedin(selection, args, out_dir, report) -> None:
+def run_linkedin(selection, args, out_dir, report, *, run_id: str | None = None) -> None:
     for code in [None] if selection is None else selection:
-        suffix = "" if code == "VN" else f"-{code or 'ALL'}"
-        path = out_dir / f"linkedin{suffix}.jsonl"
+        path = out_dir / f"linkedin-{code or 'ALL'}.jsonl"
         cmd = ["crawlers.linkedin", "--country", code or "all", "--out", str(path)]
+        if run_id:
+            cmd += ["--run-id", run_id]
         if args.keywords:
             cmd += ["--keywords", " OR ".join(args.keywords)]
         print(
@@ -288,24 +350,6 @@ def run_linkedin(selection, args, out_dir, report) -> None:
         trim_new(path, before, args.fields)
         status = "ok" if exit_code == 0 else f"lỗi (mã thoát {exit_code})"
         report.append(("linkedin", code, len(read_jsonl(path)), status))
-
-
-def run_push(chosen, out_dir, report) -> None:
-    """Send the saved ads to the database set up in data/.env.local."""
-    name = f"db:{storage.settings()['type'] or '?'}"
-    begin(report, name, None)
-    count, status = 0, "ok"
-    try:
-        count = storage.push(out_dir, chosen)
-    except storage.StorageError as exc:
-        status = f"lỗi: {exc}"
-    except KeyboardInterrupt:
-        report.append((name, None, 0, "đã dừng"))
-        raise
-    except Exception as exc:  # noqa: BLE001 - never let it spoil the crawl's report
-        status = f"lỗi: {type(exc).__name__}"  # the message may hold the password
-    report.append((name, None, count, status))
-    print(f"[{name}] {count} tin, {status}", flush=True)
 
 
 def ask_selection() -> list[str] | None:
@@ -325,7 +369,7 @@ def print_report(report: list, selection) -> None:
         if code is None and not count and status != "ok":  # about the whole source
             market = "-"
         print(f"{name:<13}{market:<28}{count:>7}  {status}")
-    crawled = [r[2] for r in report if not r[0].startswith("db:")]
+    crawled = [r[2] for r in report]
     if crawled:
         print(f"tổng: {sum(crawled)} tin (chưa bỏ trùng)")
 
@@ -359,19 +403,17 @@ def main() -> None:
         help=f"mặc định: {','.join(DEFAULT_SOURCES)}",
     )
     parser.add_argument("--keywords", default="", help="cách nhau bằng dấu phẩy")
-    parser.add_argument(
-        "--limit", type=int, default=100, help="tối đa mỗi nguồn mỗi nước; 0 = hết"
-    )
-    parser.add_argument("--out-dir", default="data/raw")
+    parser.add_argument("--limit", type=int, default=100, help="tối đa mỗi nguồn mỗi nước; 0 = hết")
+    parser.add_argument("--out-dir", default="data/01_raw/crawl")
+    parser.add_argument("--run-id", default="", help="mã đợt chạy (mặc định: YYYYMMDD_HHMMSS UTC)")
     parser.add_argument("--headless", action="store_true", help="cho itviec/topdev")
     parser.add_argument("--list-sources", action="store_true")
     parser.add_argument(
-        "--fields", default="",
+        "--fields",
+        default="",
         help=f"trường muốn lưu, cách nhau bằng dấu phẩy ({', '.join(fields.NAMES)}); "
         "bỏ trống = tất cả, 'none' = chỉ chức danh/công ty/nước/link",
     )
-    parser.add_argument("--push", action="store_true", help="crawl xong thì đẩy lên database")
-    parser.add_argument("--push-only", action="store_true", help="chỉ đẩy dữ liệu đã có")
     args = parser.parse_args()
 
     if args.list_sources:
@@ -392,9 +434,7 @@ def main() -> None:
     if unknown:
         parser.error(f"không có nguồn: {', '.join(unknown)}")
 
-    if args.push_only:
-        selection = None
-    elif args.country:
+    if args.country:
         try:
             selection = countries.parse_selection(",".join(args.country))
         except ValueError as exc:
@@ -404,39 +444,76 @@ def main() -> None:
     else:
         parser.error("cần --country")
 
-    if not args.push_only:
-        chosen = "Tất cả" if selection is None else ", ".join(map(countries.label, selection))
-        print(f"Thị trường: {chosen}\n", flush=True)
+    chosen = "Tất cả" if selection is None else ", ".join(map(countries.label, selection))
+    print(f"Thị trường: {chosen}\n", flush=True)
     if args.fields is not None:
         print(f"Chỉ lưu thêm các trường: {', '.join(args.fields) or '(chỉ trường bắt buộc)'}\n")
 
     # Resolve against the caller's folder before moving to the project folder.
-    out_dir = Path(args.out_dir)
-    if args.out_dir != "data/raw":
-        out_dir = out_dir.resolve()
+    run_id = args.run_id or make_run_id()
+    started_at_utc = utc_now_iso()
+    base_out = Path(args.out_dir)
+    if args.out_dir != "data/01_raw/crawl":
+        base_out = base_out.resolve()
     paths.home().mkdir(parents=True, exist_ok=True)
     os.chdir(paths.home())
+    out_dir = base_out / run_id
+    out_dir.mkdir(parents=True, exist_ok=True)
 
-    report = Report(out_dir.parent / "last-run.json")
+    report = Report(base_out / "last-run.json")
     report.save()
     try:
-        for name in [] if args.push_only else sources or DEFAULT_SOURCES:
+        for name in sources or DEFAULT_SOURCES:
             if name == "allcompanies":
-                run_all_companies(selection, args, out_dir, report)
+                run_all_companies(selection, args, out_dir, report, run_id=run_id)
             elif name in API_SOURCES:
-                run_api(name, selection, args.keywords, args.limit, out_dir, report, args.fields)
+                run_api(
+                    name,
+                    selection,
+                    args.keywords,
+                    args.limit,
+                    out_dir,
+                    report,
+                    args.fields,
+                    run_id=run_id,
+                )
             elif name in VN_BOARDS:
                 if selection is None or "VN" in selection:
-                    run_board(name, args, out_dir, report)
+                    run_board(
+                        name,
+                        args,
+                        out_dir,
+                        report,
+                        run_id=run_id,
+                        use_country_suffix=True,
+                    )
                 elif sources:
                     report.append((name, None, 0, "chỉ dùng cho Việt Nam"))
             else:
-                run_linkedin(selection, args, out_dir, report)
-        if args.push or args.push_only:  # not after Stop: the user wants it over
-            run_push(args.fields, out_dir, report)
+                run_linkedin(selection, args, out_dir, report, run_id=run_id)
     except KeyboardInterrupt:
         print("\nĐã dừng.")
     report.finish()
+    counts_by_source: dict[str, int] = {}
+    for src_name, _code, cnt, _st in report:
+        counts_by_source[src_name] = counts_by_source.get(src_name, 0) + cnt
+    write_run_meta(
+        out_dir,
+        {
+            "run_id": run_id,
+            "started_at_utc": started_at_utc,
+            "finished_at_utc": utc_now_iso(),
+            "selection": selection,
+            "sources": sources or list(DEFAULT_SOURCES),
+            "keywords": args.keywords,
+            "limit": args.limit,
+            "total_records": sum(counts_by_source.values()),
+            "counts_by_source": counts_by_source,
+            "results": [
+                {"source": n, "country": c, "count": cnt, "status": st} for n, c, cnt, st in report
+            ],
+        },
+    )
     print_report(report, selection)
 
 
